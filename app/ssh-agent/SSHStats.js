@@ -1,6 +1,6 @@
 'use strict';
 const strftime = require('strftime');
-const { sshvars, sshvars_reverse } = require('./ssh-agent-const');
+const { sshvars, sshvars_reverse, sshvars_descriptions, sshvars_stats_excluded } = require('./ssh-agent-const');
 const globalEvents = require('../globalEvents');
 
 const SSHStats = new (function() {
@@ -75,29 +75,45 @@ const SSHStats = new (function() {
     }
 
     this.getAll = function () {
-        let responseObject = [];
+        let seen = [];
+        let unused = [];
+        let total = 0;
         for (let ev_name in sshvars) {
-            const ev_key = sshvars[ev_name];
-            const ev_key_str = ev_key.toString();
-            let myTrClass = "";
-
+            if (sshvars_stats_excluded.includes(ev_name)) {
+                continue;
+            }
+            const ev_key_str = sshvars[ev_name].toString();
             const myCnt = (ssh_events.hasOwnProperty(ev_key_str) ? ssh_events[ev_key_str] : 0);
+            let myTrClass = "";
             if (myCnt > 0) {
-                myTrClass = "text-success";
-                if (ev_name.match(/SIGN/)) {
-                    myTrClass = "text-warning";
-                } else if (ev_name.match(/FAIL/)) {
+                if (ev_name.match(/FAIL/)) {
                     myTrClass = "text-danger";
+                } else if (ev_name.match(/SIGN/)) {
+                    myTrClass = "text-warning";
                 }
             }
-            responseObject.push({
+            const row = {
                 message_type_name: ev_name,
                 message_type_key: ev_key_str,
+                description: sshvars_descriptions.hasOwnProperty(ev_name) ? sshvars_descriptions[ev_name] : "-",
+                direction: ev_name.indexOf("AGENTC") === -1 ? "&larr;" : "&rarr;",
                 trClass: myTrClass,
                 count: myCnt
-            });
+            };
+            if (myCnt > 0) {
+                total += myCnt;
+                seen.push(row);
+            } else {
+                unused.push(row);
+            }
         }
-        return responseObject;
+        return {
+            seen: seen,
+            unused: unused,
+            total: total,
+            seen_count: seen.length,
+            unused_count: unused.length
+        };
     }
 
     this.getKeys = function () {

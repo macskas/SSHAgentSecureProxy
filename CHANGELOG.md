@@ -17,6 +17,10 @@ time.
   tooltips, so the menu carries the number there.
 - Key type column in the public key table (RSA, ECDSA, ED25519, DSA, the `sk-`
   security key variants and certificates).
+- A one line explanation for every agent message on the stats page, with the
+  opcode number and the direction it travels. The page lists what actually
+  happened and keeps the message types that were never seen behind a
+  collapsible list, instead of showing all of them as zero rows.
 - `notification.coalesce_ms` setting, 15 ms by default. Sign requests arriving
   within the window produce a single popup that reports the whole batch, so the
   popup limit no longer hides a burst of parallel sessions.
@@ -41,6 +45,9 @@ time.
   longer assumes the modulus always carries a leading zero byte.
 - Agent messages are counted once in the statistics instead of twice, and the
   internal agent probe no longer contributes to the counters.
+- Three message type constants regained the `CONST` prefix they lost at some
+  point (`SSH_AGENTC_ADD_RSA_ID_CONSTRAINED`, `SSH2_AGENTC_ADD_ID_CONSTRAINED`,
+  `SSH_AGENTC_ADD_SMARTCARD_KEY_CONSTRAINED`). The numbers were always correct.
 
 ### Fixed
 

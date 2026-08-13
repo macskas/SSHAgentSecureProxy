@@ -371,7 +371,7 @@ templates["settings.hbs"] = template({"0":function(container,depth0,helpers,part
     + "    <fieldset class=\"no-bootstrap\">\n        <legend class=\"no-bootstrap\">action</legend>\n        <form class=\"\">\n            <div class=\"form-group row\">\n                <div class=\"col-sm-2\">\n                    <button class=\"btn btn-success btn-block btn-custom-save\">save</button>\n                </div>\n            </div>\n        </form>\n    </fieldset>";
 },"useData":true,"useDepths":true,"useBlockParams":true});
 templates["stats.hbs"] = template({"0":function(container,depth0,helpers,partials,data) {
-    var alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+    var stack1, alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
         if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
           return parent[propertyName];
         }
@@ -380,20 +380,53 @@ templates["stats.hbs"] = template({"0":function(container,depth0,helpers,partial
 
   return "        <tr class=\""
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"trClass") : depth0), depth0))
-    + "\">\n            <td>"
+    + "\">\n            <td class=\"text-right text-muted\">"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"message_type_key") : depth0), depth0))
+    + "</td>\n            <td class=\"text-muted\">"
+    + ((stack1 = alias1((depth0 != null ? lookupProperty(depth0,"direction") : depth0), depth0)) != null ? stack1 : "")
+    + "</td>\n            <td><nobr>"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"message_type_name") : depth0), depth0))
-    + "</td>\n            <td>"
+    + "</nobr></td>\n            <td class=\"text-right\">"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"count") : depth0), depth0))
+    + "</td>\n            <td class=\"small\">"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"description") : depth0), depth0))
     + "</td>\n        </tr>\n";
-},"compiler":[8,">= 4.3.0"],"main":function(container,depth0,helpers,partials,data) {
-    var stack1, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+},"1":function(container,depth0,helpers,partials,data) {
+    return "        <tr>\n            <td colspan=\"5\" class=\"text-muted\">no agent messages yet</td>\n        </tr>\n";
+},"2":function(container,depth0,helpers,partials,data) {
+    var stack1, alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
         if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
           return parent[propertyName];
         }
         return undefined
     };
 
-  return "    <table class=\"table table-striped table-hover table-sm\">\n        <thead>\n        <tr>\n            <th>name</th>\n            <th>count</th>\n        </tr>\n        </thead>\n        <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(depth0 != null ? depth0 : (container.nullContext || {}),(depth0 != null ? lookupProperty(depth0,"stats") : depth0),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":9,"column":8},"end":{"line":14,"column":17}}})) != null ? stack1 : "")
-    + "        </tbody>\n    </table>";
+  return "            <tr>\n                <td class=\"text-right\">"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"message_type_key") : depth0), depth0))
+    + "</td>\n                <td>"
+    + ((stack1 = alias1((depth0 != null ? lookupProperty(depth0,"direction") : depth0), depth0)) != null ? stack1 : "")
+    + "</td>\n                <td><nobr>"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"message_type_name") : depth0), depth0))
+    + "</nobr></td>\n                <td>"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"description") : depth0), depth0))
+    + "</td>\n            </tr>\n";
+},"compiler":[8,">= 4.3.0"],"main":function(container,depth0,helpers,partials,data) {
+    var stack1, alias1=container.lambda, alias2=container.escapeExpression, alias3=depth0 != null ? depth0 : (container.nullContext || {}), lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return "    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"total") : stack1), depth0))
+    + " agent messages across "
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen_count") : stack1), depth0))
+    + " message types</caption>\n        <colgroup>\n            <col width=\"1%\">\n            <col width=\"1%\">\n            <col width=\"30%\">\n            <col width=\"1%\">\n            <col>\n        </colgroup>\n        <thead>\n        <tr>\n            <th class=\"text-right\">#</th>\n            <th></th>\n            <th>message</th>\n            <th class=\"text-right\">count</th>\n            <th>what it is</th>\n        </tr>\n        </thead>\n        <tbody>\n"
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen") : stack1),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.program(1, data, 0),"data":data,"loc":{"start":{"line":20,"column":8},"end":{"line":32,"column":17}}})) != null ? stack1 : "")
+    + "        </tbody>\n    </table>\n\n    <p class=\"mb-1\">\n        <a class=\"small text-muted\" data-toggle=\"collapse\" href=\"#stats-unused\" role=\"button\">\n            unused message types ("
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused_count") : stack1), depth0))
+    + ")\n        </a>\n    </p>\n    <div class=\"collapse\" id=\"stats-unused\">\n        <table class=\"table table-sm table-borderless small text-muted mb-0\">\n            <colgroup>\n                <col width=\"1%\">\n                <col width=\"1%\">\n                <col width=\"30%\">\n                <col>\n            </colgroup>\n            <tbody>\n"
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused") : stack1),{"name":"each","hash":{},"fn":container.program(2, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":50,"column":12},"end":{"line":57,"column":21}}})) != null ? stack1 : "")
+    + "            </tbody>\n        </table>\n    </div>\n";
 },"useData":true});
