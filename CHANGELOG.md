@@ -54,8 +54,16 @@ time.
   GNOME appindicator extension reject the icon.
 - `npm start` runs electron with `--no-sandbox`, because `chrome-sandbox` needs
   `root:4755` and a user-level `npm install` cannot set that.
-- CI uses Node 22, `actions/checkout@v4` and `actions/setup-node@v4`, and
-  `package-lock.json` is tracked so the build can rely on `npm ci`.
+- CI builds on Node 24 with `actions/checkout@v7` and `actions/setup-node@v7`,
+  and `package-lock.json` is tracked so the build can rely on `npm ci`.
+- Releases are cut by hand from the Actions tab. Pushing to main used to publish
+  a release on every commit, which meant re-publishing over the existing release
+  whenever the version was not bumped.
+- The release job declares `contents: write`, which publishing needs, runs the
+  two platforms independently so one failure no longer cancels the other, and
+  takes a concurrency lock so two runs cannot publish at once.
+- The dmg is built on `macos-latest`, which is arm64, so it is an Apple silicon
+  build. Intel Macs are not covered by it.
 - Agent responses are kept in request order within a connection. The protocol
   carries no request ids, so a client matches the nth response to the nth
   request by order alone. The gate is per connection, so a request waiting for

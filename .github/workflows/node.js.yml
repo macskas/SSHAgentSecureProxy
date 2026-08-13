@@ -1,26 +1,34 @@
 name: Electron CD
 
+# Releases are cut by hand: bump the version in package.json, push, then start
+# this workflow from the Actions tab.
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+
+# electron-builder publishes the release with GITHUB_TOKEN
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ${{ matrix.os }}
 
     strategy:
+      fail-fast: false
       matrix:
+        # macos-latest is arm64, so the dmg is Apple silicon only
         os: [ubuntu-latest, macos-latest]
-        node-version: [22.x]
-        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
 
     steps:
-    - uses: actions/checkout@v4
-    - name: Use Node.js ${{ matrix.node-version }}
-      uses: actions/setup-node@v4
+    - uses: actions/checkout@v7
+    - name: Use Node.js
+      uses: actions/setup-node@v7
       with:
-        node-version: ${{ matrix.node-version }}
+        node-version: 24
         cache: npm
     - run: npm ci
     - run: npm run compile-templates
