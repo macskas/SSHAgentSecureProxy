@@ -26,10 +26,10 @@ How to start?
 - Autoupdate supported.
 
 ### npm (if you already have npm, nodejs, etc installed it might be faster)
-- Install nodejs, npm.
+- Install nodejs (20 or newer), npm.
 - Checkout git repo
 - npm install
-- npm compile-templates
+- npm run compile-templates
 - npm start
 
 
