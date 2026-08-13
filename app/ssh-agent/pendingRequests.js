@@ -21,6 +21,17 @@ const pendingRequests = new (function () {
         globalEvents.emit("pendingRequests.changed", Object.keys(conns).length);
     }
 
+    const lastPendingId = function () {
+        if (last_request && conns.hasOwnProperty(last_request)) {
+            return last_request;
+        }
+        const pending_ids = Object.keys(conns);
+        if (!pending_ids.length) {
+            return false;
+        }
+        return pending_ids[pending_ids.length-1];
+    }
+
     this.add = function (clientConnection, info) {
         const now = new Date();
         const client_id = clientConnection.getClientId();
@@ -149,25 +160,19 @@ const pendingRequests = new (function () {
     }
 
     this.acceptLastManual = function () {
-        if (!last_request) {
+        const client_id = lastPendingId();
+        if (!client_id) {
             return false;
         }
-        if (conns.hasOwnProperty(last_request)) {
-            this.acceptManual(last_request);
-        }
-        last_request = null;
-        return true;
+        return this.acceptManual(client_id);
     }
 
     this.acceptLast = function () {
-        if (!last_request) {
+        const client_id = lastPendingId();
+        if (!client_id) {
             return false;
         }
-        if (conns.hasOwnProperty(last_request)) {
-            this.accept(last_request);
-        }
-        last_request = null;
-        return true;
+        return this.accept(client_id);
     }
 
     this.acceptAll = function () {

@@ -21,9 +21,10 @@ time.
   opcode number and the direction it travels. The page lists what actually
   happened and keeps the message types that were never seen behind a
   collapsible list, instead of showing all of them as zero rows.
-- `notification.coalesce_ms` setting, 15 ms by default. Sign requests arriving
-  within the window produce a single popup that reports the whole batch, so the
-  popup limit no longer hides a burst of parallel sessions.
+- `notification.coalesce_ms` setting, 300 ms by default. While sign requests keep
+  arriving the popup is held back, and the burst is reported in a single popup
+  (capped at 2 s in total), so the popup limit no longer hides everything after
+  the first request of a parallel batch.
 - The about page now explains why a manual update check does nothing in an
   unpacked build instead of failing silently.
 
@@ -59,6 +60,9 @@ time.
 - Message framing. A request split across two writes was forwarded to the agent
   truncated, and two requests batched into a single write were never parsed at
   all.
+- The approve hotkey stopped working after the first press while requests were
+  still queued. It walks the queue now, one request per press, and the binding
+  still disappears once the queue is empty.
 - The tray kept showing the bypass icon after approving one request of a
   parallel batch, hiding the requests that were still waiting.
 - The dashboard list of pending requests now refreshes after a hotkey approval,

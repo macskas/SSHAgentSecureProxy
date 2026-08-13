@@ -295,11 +295,14 @@ app.whenReady().then(() => {
         mainWindow.focus();
     });
 
+    const NOTIFICATION_BATCH_MAX_MS = 2000;
     let notification_batch = [];
     let notification_batch_timer = false;
+    let notification_batch_started = 0;
 
     const flushNotificationBatch = function () {
         notification_batch_timer = false;
+        notification_batch_started = 0;
         const batch = notification_batch;
         notification_batch = [];
         if (!batch.length) {
@@ -322,9 +325,19 @@ app.whenReady().then(() => {
             flushNotificationBatch();
             return true;
         }
-        if (!notification_batch_timer) {
-            notification_batch_timer = setTimeout(flushNotificationBatch, coalesce_ms);
+        const now = new Date().getTime();
+        if (notification_batch_timer) {
+            clearTimeout(notification_batch_timer);
+            notification_batch_timer = false;
+        } else {
+            notification_batch_started = now;
         }
+        const time_left = NOTIFICATION_BATCH_MAX_MS - (now - notification_batch_started);
+        if (time_left <= 0) {
+            flushNotificationBatch();
+            return true;
+        }
+        notification_batch_timer = setTimeout(flushNotificationBatch, Math.min(coalesce_ms, time_left));
         return true;
     }
 
