@@ -54,13 +54,15 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
     }
 
     this.proxyReady = function () {
-        const self = this;
+        while (output_buffer.length) {
+            proxy_client.write(output_buffer.shift());
+        }
+    }
+
+    const initProxyResponseHandlers = function () {
         SSHBufferProxyResponse.on("ready", function() {
             SSHStats.add_ssh_event(SSHBufferProxyResponse.getMessageType());
             const local_message_type = SSHBufferProxyResponse.getMessageType();
-            if (SSHBufferProxyResponse.getMessageType() === sshvars.SSH2_AGENT_IDENTITIES_ANSWER) {
-                //console.log(SSHBufferProxyResponse.getExtraInfo());
-            }
             if (last_message_type_input === sshvars.SSH2_AGENTC_ADD_IDENTITY && local_message_type === sshvars.SSH_AGENT_SUCCESS) {
                 logger.add("info", "New SSH key added.");
             }
@@ -73,16 +75,15 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
 
             client.write(SSHBufferProxyResponse.getMessage());
             SSHBufferProxyResponse.reset();
+            SSHBufferInput.reset();
         });
 
         SSHBufferProxyResponse.on("error", function (err) {
-            proxy_client.end();
+            if (proxy_client) {
+                proxy_client.end();
+            }
             SSHBufferProxyResponse.reset();
         });
-
-        while (output_buffer.length) {
-            proxy_client.write(output_buffer.shift());
-        }
     }
 
     this.pause = function () {
@@ -102,7 +103,6 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
         } else {
             proxy_client.write(SSHBufferInput.getMessage());
         }
-        SSHBufferInput.reset();
         console.debug("resume()");
     }
 
@@ -122,6 +122,8 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
         const self = this;
         connection_count = connections.add(client_id, self, client);
         console.log(`${className}::${connection_count} client.connected`);
+
+        initProxyResponseHandlers();
 
         SSHBufferInput.on("timeout", function () {
             logger.add("warn", "SSHBufferInputTimeout");
@@ -166,7 +168,6 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
             } else {
                 proxy_client.write(SSHBufferInput.getMessage());
             }
-            SSHBufferInput.reset();
         });
 
 
