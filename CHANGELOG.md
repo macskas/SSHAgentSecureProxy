@@ -21,7 +21,7 @@ time.
   opcode number and the direction it travels. The page lists what actually
   happened and keeps the message types that were never seen behind a
   collapsible list, instead of showing all of them as zero rows.
-- `notification.coalesce_ms` setting, 300 ms by default. While sign requests keep
+- `notification.coalesce_ms` setting, 50 ms by default. While sign requests keep
   arriving the popup is held back, and the burst is reported in a single popup
   (capped at 2 s in total), so the popup limit no longer hides everything after
   the first request of a parallel batch.

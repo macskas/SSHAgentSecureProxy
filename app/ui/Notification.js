@@ -1,6 +1,7 @@
 const { Notification } = require('electron');
 const UserSettings = require("../settings/usersettings");
 const globalEvents = require('../globalEvents');
+const myLogger = require('../logger');
 
 const myNotification = new (function () {
     let limit_bucket = [];
@@ -60,6 +61,8 @@ const myNotification = new (function () {
             if (limit_throttle) {
                 limit_bucket.push(new Date().getTime()/1000);
             }
+        } else {
+            myLogger.add("debug", `popup dropped by the popup limit (${popup_limit} per ${popup_limit_interval}s): ${notification_title}`);
         }
     }
 })();
