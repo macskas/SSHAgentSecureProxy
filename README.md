@@ -13,11 +13,14 @@ First I started using yubikey with ssh key, but the tooling on linux is just not
 - Mask keys in ssh-add -l output. (optional, recommended)
 - Replaces your current running ssh agent (optional, can be changed in settings, recommended. Restores your original ssh-agent on exit.)
 - Lock ssh agent based on idle time
-- Desktop notifications with rate limiting
-- hotkeys. (It wont always listed for keypress, only when its needed. defult: F3 to accept the last sign request, Ctrl+Shift+F3 to accept all pending sign requests)
+- Desktop notifications with rate limiting. Requests that arrive together, for example from parallel ssh sessions, are reported in a single popup.
+- The tray icon shows how many sign requests are still waiting, the count is in the tray menu as well.
+- hotkeys. (Only listens for keypresses while something is pending. default: F3 accepts the newest sign request, press it again to walk the rest of the queue, Ctrl+Shift+F3 accepts every pending sign request)
 - optional bypass for X seconds after a single manual approve
 - manual bypass, block all ssh-agent request
 - autoupdate from github
+
+See [CHANGELOG.md](CHANGELOG.md) for what changed between releases.
 
 How to start?
 -----------
@@ -48,4 +51,4 @@ Screenshots
 ![Screenshot4](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-stats.png "Screenshot4")
 ![Screenshot5](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-settings.png "Screenshot5")
 ![Screenshot6](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-logs.png "Screenshot6")
-![Screenshot6](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-about.png "Screenshot6")
+![Screenshot7](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-about.png "Screenshot7")
