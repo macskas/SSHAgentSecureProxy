@@ -52,19 +52,22 @@ const myTray = new (function () {
         return loaded;
     })();
 
-    const imageForState = function (mode) {
-        if (mode !== "pending") {
-            return images[mode];
-        }
-        const icon_key = pending_count > MAX_COUNTED_ICON ? "more" : pending_count.toString();
-        return images_pending[icon_key] || images["pending"];
-    }
-
-    const iconKeyForState = function (mode) {
+    this.getIconKey = function (mode, state) {
         if (mode !== "pending") {
             return mode;
         }
-        return `pending:${pending_count > MAX_COUNTED_ICON ? "more" : pending_count}`;
+        const lState = typeof state === "object" ? state : { pending: pending_count, count_on_icon: UserSettings.get("tray.pending_count_on_icon", 1) };
+        if (lState.count_on_icon !== 1) {
+            return "pending";
+        }
+        return `pending:${lState.pending > MAX_COUNTED_ICON ? "more" : lState.pending}`;
+    }
+
+    const imageForKey = function (icon_key) {
+        if (icon_key.indexOf("pending:") !== 0) {
+            return images[icon_key];
+        }
+        return images_pending[icon_key.substring("pending:".length)] || images["pending"];
     }
 
     this.getTrayMode = function (state) {
@@ -83,9 +86,9 @@ const myTray = new (function () {
 
     const applyTrayState = function () {
         const wanted_mode = self.getTrayMode();
-        const wanted_icon_key = iconKeyForState(wanted_mode);
+        const wanted_icon_key = self.getIconKey(wanted_mode);
         if (wanted_icon_key !== tray_icon_key) {
-            tray.setImage(imageForState(wanted_mode));
+            tray.setImage(imageForKey(wanted_icon_key));
             tray_icon_key = wanted_icon_key;
             tray_mode = wanted_mode;
         }
@@ -106,6 +109,12 @@ const myTray = new (function () {
 
     globalEvents.on("usersettings.modified.dashboard.accept_seconds", function () {
         self.updateTrayMenu();
+    });
+
+    globalEvents.on("usersettings.modified.tray.pending_count_on_icon", function () {
+        if (tray) {
+            applyTrayState();
+        }
     });
 
     this.updateTrayMenu = function () {

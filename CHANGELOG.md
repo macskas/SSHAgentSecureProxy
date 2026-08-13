@@ -13,8 +13,13 @@ time.
 
 ### Added
 
-- Pending sign-request count in the tray menu and tray tooltip. GNOME ignores
-  tooltips, so the menu carries the number there.
+- Pending sign-request count on the tray icon, in the tray menu and in the tray
+  tooltip. GNOME ignores tooltips, so the menu carries the number there as well.
+  The icon shows a digit up to nine and a plus above that, because two
+  characters are not readable at a 22px tray size. There is no way to ask the
+  panel how large it renders the icon (`tray.getBounds()` returns zeros on
+  Linux), so `tray.pending_count_on_icon` turns the number off and falls back to
+  the plain red dot if it comes out unreadable somewhere.
 - Key type column in the public key table (RSA, ECDSA, ED25519, DSA, the `sk-`
   security key variants and certificates).
 - A one line explanation for every agent message on the stats page, with the
