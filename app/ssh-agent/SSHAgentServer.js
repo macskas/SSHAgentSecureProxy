@@ -94,6 +94,10 @@ const SSHAgentServer = new (function () {
             logger.add("error", `overrideSocket(): ${remote_path_rename} should not exist.`);
             return false;
         }
+        if (!fs.existsSync(remote_path)) {
+            logger.add("error", `overrideSocket(): ${remote_path} does not exist, cannot take over the agent socket. Is the original ssh-agent still running?`);
+            return false;
+        }
         fs.renameSync(remote_path, remote_path_rename);
         logger.add("info", `overrideSocket(): rename(${remote_path}, ${remote_path_rename})`);
         const listen_path_new = remote_path + OVERRIDE_SOCKET_SUFFIX_NEW;

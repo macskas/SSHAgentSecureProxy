@@ -14,9 +14,11 @@ const UserSettings = new (function () {
     this.setUserDataPath = function (configName, iUserDataPath) {
         userDataPath = iUserDataPath;
         filePath = path.join(userDataPath, configName + '.json');
+        let fileExists = false;
         try {
             if (fs.existsSync(filePath)) {
                 let file_opts = JSON.parse(fs.readFileSync(filePath));
+                fileExists = true;
                 for (let key in file_opts) {
                     if (opts.hasOwnProperty(key)) {
                         const old_value = opts[key].value;
@@ -31,15 +33,12 @@ const UserSettings = new (function () {
                         }
                     }
                 }
-                configLoaded = true;
-                globalEvents.emit("usersettings.ready", { 'path': filePath, 'exists': true });
-            } else {
-                configLoaded = true;
-                globalEvents.emit("usersettings.ready", { 'path': filePath, 'exists': false });
             }
         } catch (e) {
-            myLogger.add("warn", `UserSettings.setUserDataPath(): Failed to read ${filePath}`)
+            myLogger.add("warn", `UserSettings.setUserDataPath(): Failed to read ${filePath} (${e.message})`)
         }
+        configLoaded = true;
+        globalEvents.emit("usersettings.ready", { 'path': filePath, 'exists': fileExists });
     }
 
     this.isConfigLoaded = function () {
