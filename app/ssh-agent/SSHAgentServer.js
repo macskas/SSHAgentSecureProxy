@@ -129,15 +129,14 @@ const SSHAgentServer = new (function () {
     }
 
     this.start = function() {
-        overrideSocket();
-
-        if (serverState === STATE_SERVER_STOPPED) {
-            cleanup_socket();
-            serverState = STATE_SERVER_STARTING;
-            unixServer.listen(listen_socket_path);
-        } else {
+        if (serverState !== STATE_SERVER_STOPPED) {
             q.push("start");
+            return false;
         }
+        overrideSocket();
+        cleanup_socket();
+        serverState = STATE_SERVER_STARTING;
+        unixServer.listen(listen_socket_path);
     }
 
     this.stop = function () {
