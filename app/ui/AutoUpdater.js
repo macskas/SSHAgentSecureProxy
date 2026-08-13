@@ -1,4 +1,5 @@
 const { autoUpdater } = require('electron-updater');
+const { app } = require('electron');
 const globalEvents = require('../globalEvents');
 
 autoUpdater.autoDownload = false;
@@ -6,15 +7,42 @@ autoUpdater.autoDownload = false;
 const myUpdater = new (function () {
     const self = this;
 
-    this.downloadUpdate = function (token) {
-        autoUpdater.downloadUpdate(token).catch((err) => {
+    const errorMessage = function (err) {
+        return err == null ? "unknown" : (err.message || err.toString());
+    }
 
+    const updaterUnavailableReason = function () {
+        if (!app.isPackaged) {
+            return "autoupdate needs a packaged build. This instance runs from a source checkout " +
+                "(npm start), so electron-updater skips the check. Use the AppImage/dmg release " +
+                "to update, or set autoUpdater.forceDevUpdateConfig with dev-app-update.yml to test it here.";
+        }
+        if (process.platform === 'linux' && !process.env.APPIMAGE) {
+            return "autoupdate on linux only works from the AppImage release. This build is unpacked, " +
+                "so electron-updater has no APPIMAGE path to replace.";
+        }
+        return false;
+    }
+
+    this.downloadUpdate = function (token) {
+        const unavailable = updaterUnavailableReason();
+        if (unavailable) {
+            globalEvents.emit("autoupdater.error", unavailable);
+            return;
+        }
+        autoUpdater.downloadUpdate(token).catch((err) => {
+            globalEvents.emit("autoupdater.error", errorMessage(err));
         });
     }
 
     this.checkForUpdates = function () {
+        const unavailable = updaterUnavailableReason();
+        if (unavailable) {
+            globalEvents.emit("autoupdater.error", unavailable);
+            return;
+        }
         autoUpdater.checkForUpdates().catch((err) => {
-
+            globalEvents.emit("autoupdater.error", errorMessage(err));
         });
     }
 
@@ -24,7 +52,7 @@ const myUpdater = new (function () {
 
     const _init = function () {
         autoUpdater.on('error', (error) => {
-            globalEvents.emit("autoupdater.error", error == null ? "unknown" : error.message);
+            globalEvents.emit("autoupdater.error", errorMessage(error));
         });
 
         autoUpdater.on('checking-for-update', () => {
