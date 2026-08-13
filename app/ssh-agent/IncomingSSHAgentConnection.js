@@ -18,10 +18,21 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
     let proxy_client;
     let output_buffer = [];
     let last_message_type_input = 0;
+    let awaiting_response = false;
 
     this.getClientId = function () {
         return client_id;
     };
+
+    const forwardToProxy = function (instance, message) {
+        awaiting_response = true;
+        if (!proxy_client) {
+            output_buffer.push(message);
+            instance.proxy();
+        } else {
+            proxy_client.write(message);
+        }
+    }
 
     this.proxy = function () {
         const self = this;
@@ -37,6 +48,14 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
         proxy_client.on("close", function () {
             console.debug(`[proxy] [${remote_socket_path}] closed.`);
             proxy_client = null;
+            if (!awaiting_response || client.destroyed) {
+                return;
+            }
+            logger.add("warn", "remote agent closed the connection without answering");
+            awaiting_response = false;
+            SSHStats.add_ssh_event(sshvars.SSH_AGENT_FAILURE);
+            client.write(new Uint8Array([0,0,0,1,sshvars.SSH_AGENT_FAILURE]));
+            SSHBufferInput.reset();
         });
         proxy_client.on("data", function (message) {
             console.debug(`[proxy] [${remote_socket_path}] new message: `, message);
@@ -73,6 +92,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
                 logger.add("info", "ALL ssh keys removed.");
             }
 
+            awaiting_response = false;
             client.write(SSHBufferProxyResponse.getMessage());
             SSHBufferProxyResponse.reset();
             SSHBufferInput.reset();
@@ -97,12 +117,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
             return false;
         }
         client.resume();
-        if (!proxy_client) {
-            output_buffer.push(SSHBufferInput.getMessage());
-            this.proxy();
-        } else {
-            proxy_client.write(SSHBufferInput.getMessage());
-        }
+        forwardToProxy(this, SSHBufferInput.getMessage());
         console.debug("resume()");
     }
 
@@ -162,12 +177,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
                 //return false;
                 //output_buffer.push(SSHBufferInput.getMessage());
             }
-            if (!proxy_client) {
-                output_buffer.push(SSHBufferInput.getMessage());
-                self.proxy();
-            } else {
-                proxy_client.write(SSHBufferInput.getMessage());
-            }
+            forwardToProxy(self, SSHBufferInput.getMessage());
         });
 
 
@@ -200,7 +210,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
         }
 
         connections.del(client_id);
-        pending_requests.deny(client_id);
+        pending_requests.cancel(client_id);
     }
 
     this.data = function (message) {

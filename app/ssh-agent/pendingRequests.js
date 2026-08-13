@@ -75,6 +75,19 @@ const pendingRequests = new (function () {
         return true;
     }
 
+    this.cancel = function (client_id) {
+        if (!conns.hasOwnProperty(client_id)) {
+            return false;
+        }
+        delete conns[client_id];
+        emitChanged();
+
+        if (Object.keys(conns).length === 0) {
+            globalEvents.emit("pendingRequests.empty");
+        }
+        return true;
+    }
+
     this.denyManual = function (client_id) {
         if (conns.hasOwnProperty(client_id)) {
             const conninfo = conns[client_id];
