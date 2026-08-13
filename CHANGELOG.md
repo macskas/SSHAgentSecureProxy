@@ -19,19 +19,24 @@ time.
   characters are not readable at a 22px tray size. There is no way to ask the
   panel how large it renders the icon (`tray.getBounds()` returns zeros on
   Linux), so `tray.pending_count_on_icon` turns the number off and falls back to
-  the plain red dot if it comes out unreadable somewhere.
+  the plain red dot if it comes out unreadable somewhere. The icons are generated
+  from `agent-icon-default.png` by `.resources/make-pending-icons.sh`.
 - Key type column in the public key table (RSA, ECDSA, ED25519, DSA, the `sk-`
   security key variants and certificates).
 - A one line explanation for every agent message on the stats page, with the
   opcode number and the direction it travels. The page lists what actually
   happened and keeps the message types that were never seen behind a
   collapsible list, instead of showing all of them as zero rows.
+  `SSH2_MSG_USERAUTH_REQUEST` is gone from that list: it is a transport message
+  number that appears inside the blob to be signed, never an agent message.
 - `notification.coalesce_ms` setting, 50 ms by default. While sign requests keep
   arriving the popup is held back, and the burst is reported in a single popup
   (capped at 2 s in total), so the popup limit no longer hides everything after
   the first request of a parallel batch.
 - The about page now explains why a manual update check does nothing in an
   unpacked build instead of failing silently.
+- A log entry when the popup limit drops a notification. Dropped popups used to
+  leave no trace, which is what made a merged burst look like a single request.
 
 ### Changed
 
