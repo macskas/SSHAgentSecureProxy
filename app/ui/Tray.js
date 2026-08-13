@@ -12,6 +12,7 @@ const myTray = new (function () {
     let autoapprove_active = false;
     let pending_count = 0;
     let tray_mode = false;
+    let tray_icon_key = false;
     let menu_pending_count = -1;
 
     const tray_size = process.platform === 'darwin' ? [ 24, 24 ] : [ 128, 128 ];
@@ -21,12 +22,50 @@ const myTray = new (function () {
     const image_textgreen = nativeImage.createFromPath(path.join(__dirname, "../resources/agent-icon-textgreen.png")).resize({ width: tray_size[0], height: tray_size[1] });
     const image_textred = nativeImage.createFromPath(path.join(__dirname, "../resources/agent-icon-textred.png")).resize({ width: tray_size[0], height: tray_size[1] });
 
+    const MAX_COUNTED_ICON = 9;
+
     const images = {
         "default": image,
         "pending": image_new,
         "bypass": image_textgreen,
         "blocked": image_textred
     };
+
+    const loadIcon = function (name) {
+        try {
+            const loaded = nativeImage.createFromPath(path.join(__dirname, `../resources/${name}`));
+            if (loaded.isEmpty()) {
+                return false;
+            }
+            return loaded.resize({ width: tray_size[0], height: tray_size[1] });
+        } catch (e) {
+            return false;
+        }
+    }
+
+    const images_pending = (function () {
+        let loaded = {};
+        for (let i=1; i<=MAX_COUNTED_ICON; i++) {
+            loaded[i.toString()] = loadIcon(`agent-icon-pending-${i}.png`);
+        }
+        loaded["more"] = loadIcon("agent-icon-pending-more.png");
+        return loaded;
+    })();
+
+    const imageForState = function (mode) {
+        if (mode !== "pending") {
+            return images[mode];
+        }
+        const icon_key = pending_count > MAX_COUNTED_ICON ? "more" : pending_count.toString();
+        return images_pending[icon_key] || images["pending"];
+    }
+
+    const iconKeyForState = function (mode) {
+        if (mode !== "pending") {
+            return mode;
+        }
+        return `pending:${pending_count > MAX_COUNTED_ICON ? "more" : pending_count}`;
+    }
 
     this.getTrayMode = function (state) {
         const lState = typeof state === "object" ? state : { pending: pending_count, lock_mode: sshlock_mode, autoapprove: autoapprove_active };
@@ -44,8 +83,10 @@ const myTray = new (function () {
 
     const applyTrayState = function () {
         const wanted_mode = self.getTrayMode();
-        if (wanted_mode !== tray_mode) {
-            tray.setImage(images[wanted_mode]);
+        const wanted_icon_key = iconKeyForState(wanted_mode);
+        if (wanted_icon_key !== tray_icon_key) {
+            tray.setImage(imageForState(wanted_mode));
+            tray_icon_key = wanted_icon_key;
             tray_mode = wanted_mode;
         }
         tray.setToolTip(pending_count > 0 ? `pending sign-requests: ${pending_count}` : "SSH agent ui");
@@ -157,6 +198,7 @@ const myTray = new (function () {
         tray = new Tray(image);
 
         tray_mode = "default";
+        tray_icon_key = "default";
         applyTrayState();
 
         globalEvents.on("sshlock.mode.update", function (mode, extra) {
