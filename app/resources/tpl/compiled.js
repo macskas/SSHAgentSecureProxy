@@ -120,6 +120,8 @@ templates["dashboard-publickeys.hbs"] = template({"0":function(container,depth0,
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"created_at") : depth0), depth0))
     + "</nobr></td>\n            <td><nobr>"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"updated_at") : depth0), depth0))
+    + "</nobr></td>\n            <td><nobr>"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"type") : depth0), depth0))
     + "</nobr></td>\n            <td>"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"bits") : depth0), depth0))
     + "</td>\n            <td>"
@@ -137,9 +139,9 @@ templates["dashboard-publickeys.hbs"] = template({"0":function(container,depth0,
 
   return "    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">public keys: "
     + container.escapeExpression(container.lambda(((stack1 = (depth0 != null ? lookupProperty(depth0,"public_keys") : depth0)) != null ? lookupProperty(stack1,"length") : stack1), depth0))
-    + "</caption>\n        <colgroup>\n            <col width=\"14%\">\n            <col width=\"14%\">\n            <col width=\"1%\">\n            <col width=\"22%\">\n            <col>\n        </colgroup>\n        <thead>\n        <tr>\n            <th>first&nbsp;seen</th>\n            <th>last&nbsp;seen</th>\n            <th>bits</th>\n            <th>key&nbsp;fingerprint</th>\n            <th>key&nbsp;name</th>\n        </tr>\n        </thead>\n        <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(depth0 != null ? depth0 : (container.nullContext || {}),(depth0 != null ? lookupProperty(depth0,"public_keys") : depth0),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":20,"column":8},"end":{"line":28,"column":17}}})) != null ? stack1 : "")
-    + "        </tbody>\n    </table>";
+    + "</caption>\n        <colgroup>\n            <col width=\"14%\">\n            <col width=\"14%\">\n            <col width=\"1%\">\n            <col width=\"1%\">\n            <col width=\"22%\">\n            <col>\n        </colgroup>\n        <thead>\n        <tr>\n            <th>first&nbsp;seen</th>\n            <th>last&nbsp;seen</th>\n            <th>type</th>\n            <th>bits</th>\n            <th>key&nbsp;fingerprint</th>\n            <th>key&nbsp;name</th>\n        </tr>\n        </thead>\n        <tbody>\n"
+    + ((stack1 = lookupProperty(helpers,"each").call(depth0 != null ? depth0 : (container.nullContext || {}),(depth0 != null ? lookupProperty(depth0,"public_keys") : depth0),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":22,"column":8},"end":{"line":31,"column":17}}})) != null ? stack1 : "")
+    + "        </tbody>\n    </table>\n";
 },"useData":true});
 templates["dashboard.hbs"] = template({"compiler":[8,">= 4.3.0"],"main":function(container,depth0,helpers,partials,data) {
     return "    <div id=\"controls-wrapper\" class=\"p-3\"></div>\n    <div id=\"publickeys-wrapper\" class=\"p-3\"></div>\n    <div id=\"pending-requests-wrapper\" class=\"p-3\"></div>";

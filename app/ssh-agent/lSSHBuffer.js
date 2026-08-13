@@ -10,12 +10,14 @@ const lSSHBuffer = function (instanceName) {
     let tail = new Uint8Array(0);
     let total_expected = 1;
     let message_type = 0;
-    let ready = false;
     let in_flight = false;
     let pumping = false;
     let tTimeout = null;
     let TimeoutSeconds = 15;
     let extra_info = false;
+
+    const MAX_MESSAGE_SIZE = 256*1024;
+    const CERTIFICATE_SUFFIX = "-cert-v01@openssh.com";
 
     this.getMessageType = function () {
         return message_type;
@@ -32,12 +34,49 @@ const lSSHBuffer = function (instanceName) {
         return extra_info;
     }
 
+    const stopIncompleteTimer = function () {
+        if (tTimeout) {
+            clearTimeout(tTimeout);
+            tTimeout = null;
+        }
+    }
+
+    const armIncompleteTimer = function (self) {
+        if (tTimeout) {
+            return;
+        }
+        tTimeout = setTimeout(function () {
+            self.checkTimeout();
+        }, TimeoutSeconds*1000);
+    }
+
     this.checkTimeout = function () {
-        if (!ready) {
+        tTimeout = null;
+        if (tail.byteLength > 0) {
             myEmitter.emit("timeout");
         }
-        clearTimeout(tTimeout);
-        tTimeout = null;
+    }
+
+    const keyTypeLabel = function (raw_type) {
+        if (raw_type === "ssh-rsa") {
+            return "RSA";
+        }
+        if (raw_type === "ssh-dss") {
+            return "DSA";
+        }
+        if (raw_type === "ssh-ed25519") {
+            return "ED25519";
+        }
+        if (raw_type.startsWith("ecdsa-sha2-nistp")) {
+            return "ECDSA";
+        }
+        if (raw_type.startsWith("sk-ssh-ed25519")) {
+            return "ED25519-SK";
+        }
+        if (raw_type.startsWith("sk-ecdsa-sha2")) {
+            return "ECDSA-SK";
+        }
+        return raw_type;
     }
 
     const emitError = function (err) {
@@ -56,12 +95,6 @@ const lSSHBuffer = function (instanceName) {
     }
 
     this.receive = function (data) {
-        const self = this;
-        if (!tTimeout) {
-            tTimeout = setTimeout(function () {
-                self.checkTimeout();
-            }, TimeoutSeconds*1000);
-        }
         appendToTail(data);
         this.pump();
     }
@@ -74,8 +107,9 @@ const lSSHBuffer = function (instanceName) {
         try {
             while (!in_flight && tail.byteLength >= 4) {
                 const declared_size = new DataView(tail.buffer, tail.byteOffset, tail.byteLength).getUint32(0, false);
-                if (declared_size < 1) {
+                if (declared_size < 1 || declared_size > MAX_MESSAGE_SIZE) {
                     tail = new Uint8Array(0);
+                    stopIncompleteTimer();
                     emitError(new Error(`invalid agent message size ${declared_size}`));
                     return;
                 }
@@ -91,12 +125,18 @@ const lSSHBuffer = function (instanceName) {
                 } catch (e) {
                     console.warn(`SSH agent parse error ${e.message}`);
                     tail = new Uint8Array(0);
+                    stopIncompleteTimer();
                     emitError(e);
                     return;
                 }
             }
         } finally {
             pumping = false;
+            if (!in_flight && tail.byteLength > 0) {
+                armIncompleteTimer(this);
+            } else {
+                stopIncompleteTimer();
+            }
         }
     }
 
@@ -108,13 +148,9 @@ const lSSHBuffer = function (instanceName) {
         message_type = 0;
         total_expected = 1;
         buffer = new ArrayBuffer(0);
-        ready = false;
         extra_info = false;
         in_flight = false;
-        if (tTimeout) {
-            clearTimeout(tTimeout);
-            tTimeout = null;
-        }
+        stopIncompleteTimer();
         this.pump();
     }
 
@@ -188,7 +224,6 @@ const lSSHBuffer = function (instanceName) {
 
         if (total_expected >= 1) {
             message_type = new DataView(u8.buffer).getUint8(loffset); loffset += 1
-            SSHStats.add_ssh_event(message_type);
         }
 
         const messagetype_str = sshvars_reverse.hasOwnProperty(message_type.toString()) ? sshvars_reverse[message_type.toString()] : "-";
@@ -252,6 +287,7 @@ const lSSHBuffer = function (instanceName) {
             new DataView(newBuffer.buffer).setInt32(newBufferOffset, keys_num, false); newBufferOffset += 4;
             for (let i=0; i<keys_num; i++) {
                 let pkey_bits = 0;
+                let pkey_type = "";
                 const textdecoder = new TextDecoder();
                 const pkey_size = new DataView(u8.buffer).getUint32(loffset, false); loffset += 4;
                 const pkey =  u8.buffer.slice(loffset, loffset+pkey_size); loffset += pkey_size;
@@ -260,19 +296,33 @@ const lSSHBuffer = function (instanceName) {
                     let pkeyoffset = 0;
                     const pkey_type_length = new DataView(pkey).getUint32(pkeyoffset, false); pkeyoffset += 4;
                     const pkey_type_string = textdecoder.decode(pkey.slice(pkeyoffset, pkeyoffset+pkey_type_length)); pkeyoffset += pkey_type_length;
-                    if (pkey_type_string === "ssh-rsa") {
+                    const is_certificate = pkey_type_string.endsWith(CERTIFICATE_SUFFIX);
+                    const base_type = is_certificate ? pkey_type_string.slice(0, -CERTIFICATE_SUFFIX.length) : pkey_type_string;
+                    pkey_type = keyTypeLabel(base_type) + (is_certificate ? "-CERT" : "");
+                    if (is_certificate) {
+                        const nonce_length = new DataView(pkey).getUint32(pkeyoffset, false); pkeyoffset += 4;
+                        pkeyoffset += nonce_length;
+                    }
+                    if (base_type === "ssh-rsa") {
                         const pkey_exponent_length = new DataView(pkey).getUint32(pkeyoffset, false); pkeyoffset += 4;
                         pkeyoffset+=pkey_exponent_length;
                         const pkey_modulus_length = new DataView(pkey).getUint32(pkeyoffset, false); pkeyoffset += 4;
                         const pkey_modulus = pkey.slice(pkeyoffset, pkeyoffset+pkey_modulus_length);
-                        pkey_bits = (pkey_modulus_length-1)*8;
+                        pkey_bits = pkey_modulus_length*8;
+                        if (pkey_modulus_length > 0 && new DataView(pkey_modulus).getUint8(0) === 0) {
+                            pkey_bits -= 8;
+                        }
+                    } else if (base_type === "ssh-ed25519" || base_type.startsWith("sk-ssh-ed25519")) {
+                        pkey_bits = 256;
+                    } else if (base_type.startsWith("ecdsa-sha2-nistp") || base_type.startsWith("sk-ecdsa-sha2-nistp")) {
+                        pkey_bits = parseInt(base_type.substring(base_type.indexOf("nistp") + 5)) || 0;
                     }
                 }
                 const key_comment_size = new DataView(u8.buffer).getUint32(loffset, false); loffset += 4;
                 const key_comment = u8.buffer.slice(loffset, loffset+key_comment_size); loffset += key_comment_size;
                 const key_comment_str = textdecoder.decode(key_comment);
-                keys.push({ comment: key_comment_str, fingerprint: pkey_fingerprint, bits: pkey_bits });
-                console.log(`[${instanceName}] found pubkey. ${pkey_bits} MD5:${pkey_fingerprint} ${key_comment_str}`);
+                keys.push({ comment: key_comment_str, fingerprint: pkey_fingerprint, bits: pkey_bits, type: pkey_type });
+                console.log(`[${instanceName}] found pubkey. ${pkey_type} ${pkey_bits} MD5:${pkey_fingerprint} ${key_comment_str}`);
 
                 new DataView(newBuffer.buffer).setInt32(newBufferOffset, pkey_size, false); newBufferOffset+=4;
                 newBuffer.set(new Uint8Array(pkey), newBufferOffset); newBufferOffset+=pkey_size;
@@ -280,7 +330,7 @@ const lSSHBuffer = function (instanceName) {
                 const new_key_comment = textencoder.encode("key-"+i.toString());
                 new DataView(newBuffer.buffer).setInt32(newBufferOffset, new_key_comment.byteLength, false); newBufferOffset += 4;
                 newBuffer.set(new_key_comment, newBufferOffset); newBufferOffset += new_key_comment.byteLength;
-                SSHStats.update_ssh_key(pkey_fingerprint, key_comment_str, pkey_bits);
+                SSHStats.update_ssh_key(pkey_fingerprint, key_comment_str, pkey_bits, pkey_type);
             }
 
             new DataView(newBuffer.buffer).setInt32(0, newBufferOffset-4, false);
@@ -335,7 +385,6 @@ const lSSHBuffer = function (instanceName) {
 
         }
         myEmitter.emit("ready");
-        ready = true;
     }
 }
 

@@ -34,17 +34,21 @@ const SSHStats = new (function() {
         return true;
     }
 
-    this.update_ssh_key = function (fingerprint, key_comment, bits) {
+    this.update_ssh_key = function (fingerprint, key_comment, bits, key_type) {
         const now = new Date();
         if (!ssh_keys.hasOwnProperty(fingerprint)) {
             ssh_keys[fingerprint] = {
                 created_at: now,
                 updated_at: now,
                 bits: bits,
+                type: key_type || "",
                 comment: key_comment
             };
         } else {
             ssh_keys[fingerprint].updated_at = now;
+            if (key_type) {
+                ssh_keys[fingerprint].type = key_type;
+            }
         }
 
         if (eventTimerPublicKeys) {
@@ -104,6 +108,7 @@ const SSHStats = new (function() {
                 updated_at: strftime('%Y-%m-%d %H:%M:%S', ssh_keys[fp].updated_at),
                 comment: ssh_keys[fp].comment,
                 bits: ssh_keys[fp].bits,
+                type: ssh_keys[fp].type,
                 fingerprint: fp
             });
         }
