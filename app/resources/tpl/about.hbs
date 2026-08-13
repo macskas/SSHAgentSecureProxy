@@ -31,4 +31,25 @@
         <div class="col-sm-1"></div>
     </div>
     <div id="update-feedback"></div>
+
+    {{#if info}}
+    <table class="table table-sm table-bordered table-striped mt-4">
+        <caption style="caption-side: top;">runtime</caption>
+        <colgroup>
+            <col width="26%">
+            <col>
+        </colgroup>
+        <tbody>
+        <tr><th>version</th><td>{{ info.version }} <span class="text-muted">({{ info.packaged }})</span></td></tr>
+        <tr><th>agent socket</th><td>{{ info.agent_socket }}</td></tr>
+        <tr><th>upstream agent</th><td>{{ info.upstream_socket }}</td></tr>
+        <tr><th>running as</th><td>{{ info.user }}</td></tr>
+        <tr><th>platform</th><td>{{ info.platform }}</td></tr>
+        <tr><th>electron</th><td>{{ info.electron }} <span class="text-muted">(chromium {{ info.chrome }}, node {{ info.node }})</span></td></tr>
+        <tr><th>settings file</th><td>{{ info.settings_file }}</td></tr>
+        <tr><th>project</th><td><a href="#" class="btn-open-homepage">{{ info.homepage }}</a></td></tr>
+        <tr><th>author</th><td>{{ info.author }} <span class="text-muted">({{ info.license }} license)</span></td></tr>
+        </tbody>
+    </table>
+    {{/if}}
 </div>

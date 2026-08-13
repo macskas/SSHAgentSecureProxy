@@ -1,3 +1,25 @@
+    <table class="table table-sm table-bordered table-striped">
+        <caption style="caption-side: top;">since {{ stats.summary.started_at }} ({{ stats.summary.uptime }})</caption>
+        <colgroup>
+            <col width="26%">
+            <col>
+        </colgroup>
+        <tbody>
+        <tr>
+            <th>client connections</th>
+            <td>{{ stats.summary.connections_open }} open now, {{ stats.summary.connections_peak }} at peak, {{ stats.summary.connections_total }} in total</td>
+        </tr>
+        <tr>
+            <th>sign requests</th>
+            <td>{{ stats.summary.approved_manually }} approved by hand, {{ stats.summary.approved_automatically }} approved automatically, {{ stats.summary.denied }} denied</td>
+        </tr>
+        <tr>
+            <th>refused messages</th>
+            <td>{{ stats.summary.refused }} <span class="text-muted small">blocked mode or malformed</span></td>
+        </tr>
+        </tbody>
+    </table>
+
     <table class="table table-striped table-hover table-sm table-bordered">
         <caption style="caption-side: top;">{{ stats.total }} agent messages across {{ stats.seen_count }} message types</caption>
         <colgroup>

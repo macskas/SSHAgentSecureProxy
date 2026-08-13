@@ -22,6 +22,41 @@ templates["about.hbs"] = template({"0":function(container,depth0,helpers,partial
     return "    <span class=\"text-muted\">-</span>\n";
 },"2":function(container,depth0,helpers,partials,data) {
     return "disabled=\"disabled\"";
+},"3":function(container,depth0,helpers,partials,data) {
+    var stack1, alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return "    <table class=\"table table-sm table-bordered table-striped mt-4\">\n        <caption style=\"caption-side: top;\">runtime</caption>\n        <colgroup>\n            <col width=\"26%\">\n            <col>\n        </colgroup>\n        <tbody>\n        <tr><th>version</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"version") : stack1), depth0))
+    + " <span class=\"text-muted\">("
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"packaged") : stack1), depth0))
+    + ")</span></td></tr>\n        <tr><th>agent socket</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"agent_socket") : stack1), depth0))
+    + "</td></tr>\n        <tr><th>upstream agent</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"upstream_socket") : stack1), depth0))
+    + "</td></tr>\n        <tr><th>running as</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"user") : stack1), depth0))
+    + "</td></tr>\n        <tr><th>platform</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"platform") : stack1), depth0))
+    + "</td></tr>\n        <tr><th>electron</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"electron") : stack1), depth0))
+    + " <span class=\"text-muted\">(chromium "
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"chrome") : stack1), depth0))
+    + ", node "
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"node") : stack1), depth0))
+    + ")</span></td></tr>\n        <tr><th>settings file</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"settings_file") : stack1), depth0))
+    + "</td></tr>\n        <tr><th>project</th><td><a href=\"#\" class=\"btn-open-homepage\">"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"homepage") : stack1), depth0))
+    + "</a></td></tr>\n        <tr><th>author</th><td>"
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"author") : stack1), depth0))
+    + " <span class=\"text-muted\">("
+    + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"info") : depth0)) != null ? lookupProperty(stack1,"license") : stack1), depth0))
+    + " license)</span></td></tr>\n        </tbody>\n    </table>\n";
 },"compiler":[8,">= 4.3.0"],"main":function(container,depth0,helpers,partials,data) {
     var stack1, alias1=depth0 != null ? depth0 : (container.nullContext || {}), lookupProperty = container.lookupProperty || function(parent, propertyName) {
         if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
@@ -38,7 +73,9 @@ templates["about.hbs"] = template({"0":function(container,depth0,helpers,partial
     + ((stack1 = lookupProperty(helpers,"unless").call(alias1,((stack1 = (depth0 != null ? lookupProperty(depth0,"about") : depth0)) != null ? lookupProperty(stack1,"update_available") : stack1),{"name":"unless","hash":{},"fn":container.program(2, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":29,"column":80},"end":{"line":29,"column":144}}})) != null ? stack1 : "")
     + ">Download update</button>\n        <button class=\"btn btn-danger btn-upgrade btn-sm col-sm-3 m-1\" "
     + ((stack1 = lookupProperty(helpers,"unless").call(alias1,((stack1 = (depth0 != null ? lookupProperty(depth0,"about") : depth0)) != null ? lookupProperty(stack1,"downloaded") : stack1),{"name":"unless","hash":{},"fn":container.program(2, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":30,"column":71},"end":{"line":30,"column":129}}})) != null ? stack1 : "")
-    + ">Upgrade</button>\n        <div class=\"col-sm-1\"></div>\n    </div>\n    <div id=\"update-feedback\"></div>\n</div>\n";
+    + ">Upgrade</button>\n        <div class=\"col-sm-1\"></div>\n    </div>\n    <div id=\"update-feedback\"></div>\n\n"
+    + ((stack1 = lookupProperty(helpers,"if").call(alias1,(depth0 != null ? lookupProperty(depth0,"info") : depth0),{"name":"if","hash":{},"fn":container.program(3, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":35,"column":4},"end":{"line":54,"column":11}}})) != null ? stack1 : "")
+    + "</div>\n";
 },"useData":true});
 templates["dashboard-controls.hbs"] = template({"0":function(container,depth0,helpers,partials,data) {
     var stack1, lookupProperty = container.lookupProperty || function(parent, propertyName) {
@@ -418,15 +455,33 @@ templates["stats.hbs"] = template({"0":function(container,depth0,helpers,partial
         return undefined
     };
 
-  return "    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">"
+  return "    <table class=\"table table-sm table-bordered table-striped\">\n        <caption style=\"caption-side: top;\">since "
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"started_at") : stack1), depth0))
+    + " ("
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"uptime") : stack1), depth0))
+    + ")</caption>\n        <colgroup>\n            <col width=\"26%\">\n            <col>\n        </colgroup>\n        <tbody>\n        <tr>\n            <th>client connections</th>\n            <td>"
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"connections_open") : stack1), depth0))
+    + " open now, "
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"connections_peak") : stack1), depth0))
+    + " at peak, "
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"connections_total") : stack1), depth0))
+    + " in total</td>\n        </tr>\n        <tr>\n            <th>sign requests</th>\n            <td>"
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"approved_manually") : stack1), depth0))
+    + " approved by hand, "
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"approved_automatically") : stack1), depth0))
+    + " approved automatically, "
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"denied") : stack1), depth0))
+    + " denied</td>\n        </tr>\n        <tr>\n            <th>refused messages</th>\n            <td>"
+    + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"refused") : stack1), depth0))
+    + " <span class=\"text-muted small\">blocked mode or malformed</span></td>\n        </tr>\n        </tbody>\n    </table>\n\n    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">"
     + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"total") : stack1), depth0))
     + " agent messages across "
     + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen_count") : stack1), depth0))
     + " message types</caption>\n        <colgroup>\n            <col width=\"1%\">\n            <col width=\"1%\">\n            <col width=\"30%\">\n            <col width=\"1%\">\n            <col>\n        </colgroup>\n        <thead>\n        <tr>\n            <th class=\"text-right\">#</th>\n            <th></th>\n            <th>message</th>\n            <th class=\"text-right\">count</th>\n            <th>what it is</th>\n        </tr>\n        </thead>\n        <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen") : stack1),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.program(1, data, 0),"data":data,"loc":{"start":{"line":20,"column":8},"end":{"line":32,"column":17}}})) != null ? stack1 : "")
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen") : stack1),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.program(1, data, 0),"data":data,"loc":{"start":{"line":42,"column":8},"end":{"line":54,"column":17}}})) != null ? stack1 : "")
     + "        </tbody>\n    </table>\n\n    <p class=\"mb-1\">\n        <a class=\"small text-muted\" data-toggle=\"collapse\" href=\"#stats-unused\" role=\"button\">\n            unused message types ("
     + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused_count") : stack1), depth0))
     + ")\n        </a>\n    </p>\n    <div class=\"collapse\" id=\"stats-unused\">\n        <table class=\"table table-sm table-borderless small text-muted mb-0\">\n            <colgroup>\n                <col width=\"1%\">\n                <col width=\"1%\">\n                <col width=\"30%\">\n                <col>\n            </colgroup>\n            <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused") : stack1),{"name":"each","hash":{},"fn":container.program(2, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":50,"column":12},"end":{"line":57,"column":21}}})) != null ? stack1 : "")
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused") : stack1),{"name":"each","hash":{},"fn":container.program(2, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":72,"column":12},"end":{"line":79,"column":21}}})) != null ? stack1 : "")
     + "            </tbody>\n        </table>\n    </div>\n";
 },"useData":true});

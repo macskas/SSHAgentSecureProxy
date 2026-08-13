@@ -35,6 +35,14 @@ time.
   the first request of a parallel batch.
 - The about page now explains why a manual update check does nothing in an
   unpacked build instead of failing silently.
+- A runtime table on the about page: version and whether this is a packaged
+  build, the agent socket clients are talking to and the upstream agent behind
+  it, the user and uid the proxy runs as, the platform, the electron, chromium
+  and node versions, the settings file path, and the project link and license.
+- A summary above the message table on the stats page: uptime, client
+  connections open now, at peak and in total, how many sign requests were
+  approved by hand versus automatically and how many were denied, and how many
+  messages were refused because of block mode or a malformed frame.
 - A log entry when the popup limit drops a notification. Dropped popups used to
   leave no trace, which is what made a merged burst look like a single request.
 

@@ -147,6 +147,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
 
         SSHBufferInput.on("error", function (err) {
             logger.add("warn", `malformed message from client, closing connection: ${err.message}`);
+            SSHStats.add_decision("refused");
             SSHBufferInput.reset();
             if (client.destroyed) {
                 return;
@@ -165,6 +166,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
                 const errmsg = new Uint8Array([0,0,0,1,sshvars.SSH_AGENT_FAILURE]);
                 SSHStats.add_ssh_event(sshvars.SSH_AGENT_FAILURE);
                 client.write(errmsg);
+                SSHStats.add_decision("refused");
                 logger.add("warn", `operation blocked: ${message_type_string}`);
                 return false;
             }

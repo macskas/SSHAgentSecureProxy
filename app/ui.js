@@ -1,7 +1,9 @@
 'use strict'
 
-const { app, BrowserWindow, ipcMain, nativeImage, globalShortcut } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeImage, globalShortcut, shell } = require('electron');
 const path = require('path');
+const os = require('os');
+const appPackage = require('../package.json');
 const UserSettings = require('./settings/usersettings');
 const url = require('url');
 const pendingRequests = require('./ssh-agent/pendingRequests');
@@ -131,6 +133,31 @@ ipcMain.on("dashboard.controls.mode.change", function (event, arg1, arg2) {
     } else {
         SSHLocks.setManualMode(arg1);
     }
+});
+
+ipcMain.on("about.info.request", function (event) {
+    const userinfo = os.userInfo();
+    event.reply("about.info.response", {
+        version: UserSettings.get("app.version"),
+        packaged: app.isPackaged ? "packaged build" : "source checkout",
+        electron: process.versions.electron,
+        chrome: process.versions.chrome,
+        node: process.versions.node,
+        platform: `${os.type()} ${os.release()} ${process.arch}`,
+        user: `${userinfo.username} (uid ${userinfo.uid})`,
+        agent_socket: SSHAgentServer.getClientSocketPath() || "not listening",
+        upstream_socket: SSHAgentServer.getRemoteSocketPath() || "-",
+        settings_file: path.join(app.getPath("userData"), "default.json"),
+        homepage: appPackage.homepage,
+        author: appPackage.author && appPackage.author.name ? appPackage.author.name : "-",
+        license: appPackage.license
+    });
+});
+
+ipcMain.on("about.open-homepage", function (event) {
+    shell.openExternal(appPackage.homepage).catch((err) => {
+        myLogger.add("warn", `cannot open ${appPackage.homepage}: ${err.message}`);
+    });
 });
 
 ipcMain.on("about.check-for-updates", function (event) {

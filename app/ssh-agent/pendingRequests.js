@@ -4,6 +4,7 @@ const UserSettings = require('../settings/usersettings');
 const SSHModes = require('../ui/SSHModesLockAndBypass');
 const globalEvents = require('../globalEvents');
 const logger = require("../logger");
+const SSHStats = require('./SSHStats');
 
 const pendingRequests = new (function () {
     const self = this;
@@ -42,16 +43,19 @@ const pendingRequests = new (function () {
         last_request = client_id;
 
         if (SSHModes.isBypass()) {
+            SSHStats.add_decision("approved_automatically");
             this.accept(client_id);
             return true;
         }
 
         if (autoapprove_state) {
+            SSHStats.add_decision("approved_automatically");
             this.accept(client_id);
             return true;
         }
 
         if (accepted_hash.hasOwnProperty(info.hash)) {
+            SSHStats.add_decision("approved_automatically");
             this.accept(client_id);
             return true;
         }
@@ -75,6 +79,7 @@ const pendingRequests = new (function () {
                 self.removeDeniedHash(deniedHash);
             }, deniedHashTimeout*1000);
 
+            SSHStats.add_decision("denied");
             conns[client_id].client.continueDeny();
             delete conns[client_id];
             emitChanged();
@@ -142,6 +147,7 @@ const pendingRequests = new (function () {
                 logger.add("info", `Sign request manually approved. type: non-ssh`);
             }
         }
+        SSHStats.add_decision("approved_manually");
         const AutoApprove_seconds = UserSettings.get("controls.autoapprove_seconds", 0);
         if (AutoApprove_seconds > 0) {
             globalEvents.emit("pendingRequests.autoapprove.enabled");

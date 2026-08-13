@@ -2,6 +2,7 @@
 const strftime = require('strftime');
 const { sshvars, sshvars_reverse, sshvars_descriptions, sshvars_stats_excluded } = require('./ssh-agent-const');
 const globalEvents = require('../globalEvents');
+const connections = require('./connections');
 
 const SSHStats = new (function() {
     const self = this;
@@ -10,9 +11,50 @@ const SSHStats = new (function() {
     let eventTimerPublicKeys = false;
     let eventTimerSimple = false;
 
+    const started_at = new Date();
+    let decisions = {
+        approved_manually: 0,
+        approved_automatically: 0,
+        denied: 0,
+        refused: 0
+    };
+
     this.reset = function () {
         ssh_events = {};
         ssh_keys = {};
+        decisions = { approved_manually: 0, approved_automatically: 0, denied: 0, refused: 0 };
+    }
+
+    this.add_decision = function (kind) {
+        if (decisions.hasOwnProperty(kind)) {
+            decisions[kind]++;
+        }
+        return this;
+    }
+
+    this.getSummary = function () {
+        const uptime_seconds = Math.floor((new Date().getTime() - started_at.getTime())/1000);
+        const days = Math.floor(uptime_seconds/86400);
+        const hours = Math.floor((uptime_seconds%86400)/3600);
+        const minutes = Math.floor((uptime_seconds%3600)/60);
+        let uptime = `${minutes}m`;
+        if (hours || days) {
+            uptime = `${hours}h ${uptime}`;
+        }
+        if (days) {
+            uptime = `${days}d ${uptime}`;
+        }
+        return {
+            started_at: strftime('%Y-%m-%d %H:%M:%S', started_at),
+            uptime: uptime,
+            connections_open: connections.getCount(),
+            connections_peak: connections.getPeak(),
+            connections_total: connections.getTotal(),
+            approved_manually: decisions.approved_manually,
+            approved_automatically: decisions.approved_automatically,
+            denied: decisions.denied,
+            refused: decisions.refused
+        };
     }
 
     this.add_ssh_event = function (message_type) {
@@ -112,7 +154,8 @@ const SSHStats = new (function() {
             unused: unused,
             total: total,
             seen_count: seen.length,
-            unused_count: unused.length
+            unused_count: unused.length,
+            summary: this.getSummary()
         };
     }
 

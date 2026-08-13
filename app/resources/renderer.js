@@ -14,6 +14,7 @@ const myView = new (function () {
     let SSHAgentRunning = false;
     let settings = {};
     let stats = [];
+    let about_info = false;
     let public_keys = [];
     let public_keys_map = {};
     let pending_requests = [];
@@ -159,6 +160,7 @@ const myView = new (function () {
                 self.renderModels.dashboard();
                 break;
             case 'about':
+                ipcRenderer.send("about.info.request");
                 self.renderModels.about();
                 break;
             default:
@@ -191,7 +193,12 @@ const myView = new (function () {
     this.renderModels = {
         about: function () {
             const myTemplate = Handlebars.templates["about.hbs"];
-            $("#main-wrapper").html(myTemplate({ about: about }));
+            $("#main-wrapper").html(myTemplate({ about: about, info: about_info }));
+
+            $(".btn-open-homepage").click(function (e) {
+                e.preventDefault();
+                ipcRenderer.send("about.open-homepage");
+            });
 
             $(".btn-check-for-updates").click(function (e) {
                 self.uiEvents.checkForUpdatesClicked(e);
@@ -604,6 +611,14 @@ const myView = new (function () {
                     about.update_available = false;
                     $(".btn-check-for-updates").attr("disabled", "disabled");
                     break;
+            }
+        });
+
+        ipcRenderer.on("about.info.response", function (event, info) {
+            console.log("ipcRenderer::about.info.response");
+            about_info = info;
+            if (renderedMenu === "about") {
+                self.renderModels.about();
             }
         });
 

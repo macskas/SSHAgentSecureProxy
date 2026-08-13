@@ -122,6 +122,17 @@ const SSHAgentServer = new (function () {
         return remote_socket_path;
     }
 
+    this.getClientSocketPath = function () {
+        if (!live_listen_socket_path) {
+            return false;
+        }
+        const remote_path = UserSettings.get("agent.remote_path", false);
+        if (UserSettings.get("agent.override", false) === 1 && remote_path) {
+            return remote_path;
+        }
+        return live_listen_socket_path;
+    }
+
     this.setListenPath = function (input_path) {
         listen_socket_path = input_path;
         logger.add("debug", `setListenPath(${listen_socket_path})`);
