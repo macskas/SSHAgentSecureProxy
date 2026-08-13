@@ -236,7 +236,11 @@ app.whenReady().then(() => {
             remote_send("renderMenu", process.env.APP_MENU);
         }
 
-        new SSHKeylisterCient(UserSettings.get("agent.remote_path"), 1).test()
+        new SSHKeylisterCient(UserSettings.get("agent.remote_path"), 1)
+            .on("error", function (err) {
+                myLogger.add("warn", `remote agent is not reachable: ${err.message}`);
+            })
+            .test()
     })
 
     mainWindow.on('close', function (evt) {
