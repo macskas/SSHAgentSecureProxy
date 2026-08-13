@@ -80,28 +80,35 @@ const SSHModesLockAndBypass = new (function () {
         });
     }
 
-    const bypassTimer = function () {
+    const clearBypassTimer = function () {
         if (rManualByPassTimeout) {
             clearTimeout(rManualByPassTimeout);
-            rManualByPassTimeout = true;
-        }
-        rManualByPassTimeout = setTimeout(function () {
-            self.setManualMode(false);
             rManualByPassTimeout = false;
+        }
+    }
+
+    const bypassTimer = function () {
+        clearBypassTimer();
+        rManualByPassTimeout = setTimeout(function () {
+            rManualByPassTimeout = false;
+            if (manual_ssh_mode === "bypass-temp") {
+                self.setManualMode(false);
+            }
         }, temp_bypass_seconds*1000);
     }
 
     this.setTempBypass = function (unlockSeconds) {
-        if (manual_ssh_mode !== "bypass-temp" || temp_bypass_seconds !== unlockSeconds) {
-            manual_ssh_mode = "bypass-temp";
-            temp_bypass_seconds = unlockSeconds;
-            lockStateChange();
-            bypassTimer();
-        }
+        manual_ssh_mode = "bypass-temp";
+        temp_bypass_seconds = unlockSeconds;
+        lockStateChange();
+        bypassTimer();
         return this;
     }
 
     this.setManualMode = function (mode) {
+        if (mode !== "bypass-temp") {
+            clearBypassTimer();
+        }
         if (manual_ssh_mode !== mode) {
             manual_ssh_mode = mode;
             temp_bypass_seconds = 0;
