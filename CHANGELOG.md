@@ -67,6 +67,8 @@ time.
 - Three message type constants regained the `CONST` prefix they lost at some
   point (`SSH_AGENTC_ADD_RSA_ID_CONSTRAINED`, `SSH2_AGENTC_ADD_ID_CONSTRAINED`,
   `SSH_AGENTC_ADD_SMARTCARD_KEY_CONSTRAINED`). The numbers were always correct.
+- The LICENSE file holds the ISC license, which is what `package.json` declared
+  all along. It used to contain GPLv3, so the two contradicted each other.
 
 ### Fixed
 

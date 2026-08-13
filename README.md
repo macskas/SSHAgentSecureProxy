@@ -21,6 +21,7 @@ First I started using yubikey with ssh key, but the tooling on linux is just not
 - autoupdate from github
 
 See [CHANGELOG.md](CHANGELOG.md) for what changed between releases.
+Licensed under the [ISC license](LICENSE).
 
 How to start?
 -----------
