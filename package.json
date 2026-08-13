@@ -6,7 +6,7 @@
   "scripts": {
     "compile-templates": "handlebars ./app/resources/tpl/*.hbs -c handlebars/runtime -f app/resources/tpl/compiled.js",
     "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "electron .",
+    "start": "electron . --no-sandbox",
     "pack": "electron-builder --dir",
     "build": "electron-builder --publish never",
     "deploy": "electron-builder --publish always"
