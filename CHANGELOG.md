@@ -1,0 +1,139 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog 1.1.0](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning 2.0.0](https://semver.org/spec/v2.0.0.html).
+
+Entries before 1.0.4 were reconstructed from the git history and the release
+tags, so they describe what changed rather than what was written down at the
+time.
+
+## [1.0.4] - 2026-08-13
+
+### Added
+
+- Pending sign-request count in the tray menu and tray tooltip. GNOME ignores
+  tooltips, so the menu carries the number there.
+- Key type column in the public key table (RSA, ECDSA, ED25519, DSA, the `sk-`
+  security key variants and certificates).
+- `notification.coalesce_ms` setting, 15 ms by default. Sign requests arriving
+  within the window produce a single popup that reports the whole batch, so the
+  popup limit no longer hides a burst of parallel sessions.
+- The about page now explains why a manual update check does nothing in an
+  unpacked build instead of failing silently.
+
+### Changed
+
+- Electron 21 to 42, electron-builder 23 to 26, electron-updater 5 to 6.
+  Electron 43 is deliberately skipped: it registers its tray icon under a
+  well-known bus name and answers property reads with an error, which makes the
+  GNOME appindicator extension reject the icon.
+- `npm start` runs electron with `--no-sandbox`, because `chrome-sandbox` needs
+  `root:4755` and a user-level `npm install` cannot set that.
+- CI uses Node 22, `actions/checkout@v4` and `actions/setup-node@v4`, and
+  `package-lock.json` is tracked so the build can rely on `npm ci`.
+- Agent responses are kept in request order within a connection. The protocol
+  carries no request ids, so a client matches the nth response to the nth
+  request by order alone. The gate is per connection, so a request waiting for
+  approval never holds up another session.
+- Key size is reported for every key type, not only for RSA, and the RSA size no
+  longer assumes the modulus always carries a leading zero byte.
+- Agent messages are counted once in the statistics instead of twice, and the
+  internal agent probe no longer contributes to the counters.
+
+### Fixed
+
+- A malformed agent message stopped every javascript callback in the main
+  process. Five bytes were enough: the window and the tray stayed up while the
+  proxy answered nothing, and the original agent socket was not restored on
+  exit. An unreachable agent socket had the same effect at startup, which is
+  what happened whenever the original ssh-agent was no longer running.
+- Message framing. A request split across two writes was forwarded to the agent
+  truncated, and two requests batched into a single write were never parsed at
+  all.
+- The tray kept showing the bypass icon after approving one request of a
+  parallel batch, hiding the requests that were still waiting.
+- The dashboard list of pending requests now refreshes after a hotkey approval,
+  not only when the queue becomes empty.
+- A missing agent socket is reported with the actual reason. It used to surface
+  as a failure to read the settings file while no proxy was started at all.
+- `mode: block` is no longer lifted silently when an earlier temporary bypass
+  expires, and picking the same bypass duration again extends the window instead
+  of doing nothing.
+- Starting the server twice no longer unlinks the live listening socket.
+- A client that disconnects while its request is pending is no longer recorded
+  as a denial, which used to refuse an identical retry without asking.
+- The proxy answers `SSH_AGENT_FAILURE` when the agent closes the connection
+  without replying, instead of leaving the client waiting.
+- The timeout for half-received messages fires again. It stopped working after
+  the first message on a connection, and it can no longer interrupt a request
+  that is waiting for the user to approve it.
+- Logs are suppressed unless `APP_ENV` is `dev`. Any other value used to leave
+  them enabled.
+- The documented setup command in the README (`npm run compile-templates`).
+
+### Security
+
+- The declared size of an incoming agent message is capped at 256 KiB. It was
+  taken from the wire unchecked, so a single client could make the proxy
+  allocate and copy buffers for an arbitrary length.
+- Dependency updates close 26 advisories reported by `npm audit`, including a
+  cross-origin redirect in electron-updater that leaked the `Authorization`
+  header and an uncontrolled search path in AppImage builds.
+- Removed `webPreferences` options that Electron no longer honors
+  (`worldSafeExecuteJavaScript`, `enableRemoteModule`, `nativeWindowOpen`).
+
+## [1.0.3] - 2023-01-30
+
+### Changed
+
+- Electron 14 to 21, electron-builder 23.0 to 23.6, electron-updater 4.3 to 5.3
+  and console-stamp 3.0 to 3.1. Electron releases newer than 21 did not show the
+  tray icon at the time, so 21 was as far as the upgrade could go.
+
+## [1.0.2] - 2023-01-28
+
+### Fixed
+
+- The connection to the original ssh-agent is re-established when the agent has
+  dropped it while a sign request was waiting for approval. Approving a request
+  after that timeout used to fail.
+
+### Changed
+
+- macOS builds are published unsigned (`mac.identity: null`), so the workflow can
+  produce a dmg without a signing certificate.
+
+## [1.0.1] - 2022-08-12
+
+### Fixed
+
+- Sign requests are recognised for any userauth service, not only for
+  `ssh-connection`. The service name used to be compared against that one fixed
+  string, so every other service was reported as a non-ssh request without a
+  username. The service name is part of the notification now.
+- The about page reacted to an available update again. The renderer listened for
+  `update-availble`, which the updater never emits.
+
+## [1.0.0] - 2021-10-17
+
+### Added
+
+- First release. An ssh-agent proxy that asks for approval per sign request,
+  masks key comments in `ssh-add -l`, locks on idle time, shows rate limited
+  desktop notifications, approves the last or all pending requests from a global
+  hotkey, offers a temporary bypass after a manual approve as well as manual
+  bypass and block modes, keeps statistics and logs, and updates itself from
+  GitHub releases.
+- macOS support, with dock and tray icons and a dmg build target.
+
+### Changed
+
+- Socket override and key comment masking are enabled by default.
+
+[1.0.4]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.3...v1.0.4
+[1.0.3]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.2...v1.0.3
+[1.0.2]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.1...v1.0.2
+[1.0.1]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.0...v1.0.1
+[1.0.0]: https://github.com/macskas/SSHAgentSecureProxy/releases/tag/v1.0.0
