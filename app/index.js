@@ -2,7 +2,7 @@ require('console-stamp')(console, {
     format: ':date(yyyy/mm/dd HH:MM:ss) :label'
 });
 
-if (!process.env.APP_ENV && process.env.APP_ENV !== "dev") {
+if (process.env.APP_ENV !== "dev") {
     console["log"] = console["info"] = console["debug"] = console["warn"] = function () {
         return false;
     }
