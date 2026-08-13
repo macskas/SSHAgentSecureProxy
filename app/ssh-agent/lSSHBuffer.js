@@ -7,9 +7,12 @@ const UserSettings = require('../settings/usersettings');
 const lSSHBuffer = function (instanceName) {
     const myEmitter = new EventEmitter();
     let buffer = new ArrayBuffer(0);
-    let total_expected = -1;
+    let tail = new Uint8Array(0);
+    let total_expected = 1;
     let message_type = 0;
     let ready = false;
+    let in_flight = false;
+    let pumping = false;
     let tTimeout = null;
     let TimeoutSeconds = 15;
     let extra_info = false;
@@ -37,32 +40,63 @@ const lSSHBuffer = function (instanceName) {
         tTimeout = null;
     }
 
+    const emitError = function (err) {
+        if (myEmitter.listenerCount("error") === 0) {
+            console.warn(`${instanceName} buffer error without an error listener: ${err.message}`);
+            return;
+        }
+        myEmitter.emit("error", err);
+    }
+
+    const appendToTail = function (data) {
+        const tmpdata = new Uint8Array(tail.byteLength + data.byteLength);
+        tmpdata.set(tail, 0);
+        tmpdata.set(new Uint8Array(data.buffer ? data.buffer : data, data.byteOffset || 0, data.byteLength), tail.byteLength);
+        tail = tmpdata;
+    }
+
     this.receive = function (data) {
         const self = this;
-        if (buffer.byteLength === 0) {
-            if (!tTimeout) {
-                tTimeout = setTimeout(function () {
-                    self.checkTimeout();
-                }, TimeoutSeconds*1000);
-            }
+        if (!tTimeout) {
+            tTimeout = setTimeout(function () {
+                self.checkTimeout();
+            }, TimeoutSeconds*1000);
         }
-        let tmpdata = new Uint8Array(buffer.byteLength + data.byteLength);
-        tmpdata.set(new Uint8Array(buffer), 0);
-        tmpdata.set(new Uint8Array(data), buffer.byteLength);
-        buffer = tmpdata;
+        appendToTail(data);
+        this.pump();
+    }
 
-        if (buffer.byteLength >= 4) {
-            let u8 = new Uint8Array(buffer);
-            total_expected = new DataView(u8.buffer).getUint32(0, false);
+    this.pump = function () {
+        if (pumping) {
+            return;
         }
-
-        if (total_expected === buffer.length-4) {
-            try {
-                this.parse();
-            } catch (e) {
-                console.warn(`SSH agent parse error ${e.message}`);
-                myEmitter.emit("error", e);
+        pumping = true;
+        try {
+            while (!in_flight && tail.byteLength >= 4) {
+                const declared_size = new DataView(tail.buffer, tail.byteOffset, tail.byteLength).getUint32(0, false);
+                if (declared_size < 1) {
+                    tail = new Uint8Array(0);
+                    emitError(new Error(`invalid agent message size ${declared_size}`));
+                    return;
+                }
+                if (tail.byteLength < declared_size + 4) {
+                    return;
+                }
+                buffer = tail.slice(0, declared_size + 4);
+                tail = tail.slice(declared_size + 4);
+                total_expected = declared_size;
+                in_flight = true;
+                try {
+                    this.parse();
+                } catch (e) {
+                    console.warn(`SSH agent parse error ${e.message}`);
+                    tail = new Uint8Array(0);
+                    emitError(e);
+                    return;
+                }
             }
+        } finally {
+            pumping = false;
         }
     }
 
@@ -76,10 +110,12 @@ const lSSHBuffer = function (instanceName) {
         buffer = new ArrayBuffer(0);
         ready = false;
         extra_info = false;
+        in_flight = false;
         if (tTimeout) {
             clearTimeout(tTimeout);
             tTimeout = null;
         }
+        this.pump();
     }
 
     this.on = function (event, cb) {

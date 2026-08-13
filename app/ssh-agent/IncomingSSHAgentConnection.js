@@ -128,6 +128,16 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
             client.destroy();
         });
 
+        SSHBufferInput.on("error", function (err) {
+            logger.add("warn", `malformed message from client, closing connection: ${err.message}`);
+            SSHBufferInput.reset();
+            if (client.destroyed) {
+                return;
+            }
+            SSHStats.add_ssh_event(sshvars.SSH_AGENT_FAILURE);
+            client.end(Buffer.from([0, 0, 0, 1, sshvars.SSH_AGENT_FAILURE]));
+        });
+
         SSHBufferInput.on("ready", function () {
             //proxy_client.write(SSHBufferInput.getMessage());
             last_message_type_input = SSHBufferInput.getMessageType();
