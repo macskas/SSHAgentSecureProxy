@@ -172,10 +172,7 @@ app.whenReady().then(() => {
         webPreferences: {
             nodeIntegration: true,
             contextIsolation: false,
-            defaultEncoding: 'UTF-8',
-            worldSafeExecuteJavaScript: true,
-            enableRemoteModule: true,
-            nativeWindowOpen: true
+            defaultEncoding: 'UTF-8'
         }
     });
     myTray.setMainWindow(mainWindow);
