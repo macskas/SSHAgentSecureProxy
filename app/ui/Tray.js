@@ -7,9 +7,12 @@ const globalEvents = require('../globalEvents');
 const myTray = new (function () {
     const self = this;
     let tray = null;
-    let tray_mode = false;
     let mainWindow = null;
     let sshlock_mode = "default";
+    let autoapprove_active = false;
+    let pending_count = 0;
+    let tray_mode = false;
+    let menu_pending_count = -1;
 
     const tray_size = process.platform === 'darwin' ? [ 24, 24 ] : [ 128, 128 ];
 
@@ -18,33 +21,46 @@ const myTray = new (function () {
     const image_textgreen = nativeImage.createFromPath(path.join(__dirname, "../resources/agent-icon-textgreen.png")).resize({ width: tray_size[0], height: tray_size[1] });
     const image_textred = nativeImage.createFromPath(path.join(__dirname, "../resources/agent-icon-textred.png")).resize({ width: tray_size[0], height: tray_size[1] });
 
-    this.setTrayDefault = function () {
-        if (tray_mode === "default") {
-            return false;
+    const images = {
+        "default": image,
+        "pending": image_new,
+        "bypass": image_textgreen,
+        "blocked": image_textred
+    };
+
+    this.getTrayMode = function (state) {
+        const lState = typeof state === "object" ? state : { pending: pending_count, lock_mode: sshlock_mode, autoapprove: autoapprove_active };
+        if (lState.pending > 0) {
+            return "pending";
         }
-        tray.setImage(image);
-        tray_mode = "default";
+        if (lState.lock_mode === "blocked") {
+            return "blocked";
+        }
+        if (lState.lock_mode === "bypass" || lState.autoapprove) {
+            return "bypass";
+        }
+        return "default";
     }
-    this.setTrayNew = function () {
-        if (tray_mode === "new") {
-            return false;
+
+    const applyTrayState = function () {
+        const wanted_mode = self.getTrayMode();
+        if (wanted_mode !== tray_mode) {
+            tray.setImage(images[wanted_mode]);
+            tray_mode = wanted_mode;
         }
-        tray.setImage(image_new);
-        tray_mode = "new";
+        tray.setToolTip(pending_count > 0 ? `pending sign-requests: ${pending_count}` : "SSH agent ui");
+        if (menu_pending_count !== pending_count) {
+            menu_pending_count = pending_count;
+            self.updateTrayMenu();
+        }
     }
-    this.setTrayBypass = function () {
-        if (tray_mode === "bypass") {
-            return false;
+
+    this.setPendingCount = function (count) {
+        pending_count = typeof count === "number" && count > 0 ? count : 0;
+        if (tray) {
+            applyTrayState();
         }
-        tray.setImage(image_textgreen);
-        tray_mode = "bypass";
-    }
-    this.setTrayBlocked = function () {
-        if (tray_mode === "blocked") {
-            return false;
-        }
-        tray.setImage(image_textred);
-        tray_mode = "blocked";
+        return this;
     }
 
     globalEvents.on("usersettings.modified.dashboard.accept_seconds", function () {
@@ -64,6 +80,15 @@ const myTray = new (function () {
         }
 
         let menuItems = [];
+        if (pending_count > 0) {
+            menuItems.push({
+                enabled: false,
+                label: `pending sign-requests: ${pending_count}`
+            });
+            menuItems.push({
+                type: "separator"
+            });
+        }
         menuItems.push({
             label: 'show',
             click: () => {
@@ -131,40 +156,22 @@ const myTray = new (function () {
     const _init = function () {
         tray = new Tray(image);
 
-        self.setTrayDefault();
-        self.updateTrayMenu();
+        tray_mode = "default";
+        applyTrayState();
 
         globalEvents.on("sshlock.mode.update", function (mode, extra) {
             sshlock_mode = mode;
-            switch (mode) {
-                case 'blocked':
-                    self.setTrayBlocked();
-                    break;
-                case 'bypass':
-                    self.setTrayBypass();
-                    break;
-                case 'default':
-                    self.setTrayDefault();
-                    break;
-            }
+            applyTrayState();
         });
 
         globalEvents.on("pendingRequests.autoapprove.enabled", function () {
-            self.setTrayBypass();
+            autoapprove_active = true;
+            applyTrayState();
         });
 
         globalEvents.on("pendingRequests.autoapprove.disabled", function () {
-            switch (sshlock_mode) {
-                case 'blocked':
-                    self.setTrayBlocked();
-                    break;
-                case 'bypass':
-                    self.setTrayBypass();
-                    break;
-                case 'default':
-                    self.setTrayDefault();
-                    break;
-            }
+            autoapprove_active = false;
+            applyTrayState();
         });
     }
 
@@ -172,18 +179,6 @@ const myTray = new (function () {
     this.setMainWindow = function (mw) {
         mainWindow = mw;
         return this;
-    }
-
-    this.newMessage = function () {
-        if (tray_mode === "default") {
-            this.setTrayNew();
-        }
-    }
-
-    this.noNewMessage = function () {
-        if (tray_mode === "new") {
-            this.setTrayDefault();
-        }
     }
 
     app.whenReady().then(() => {

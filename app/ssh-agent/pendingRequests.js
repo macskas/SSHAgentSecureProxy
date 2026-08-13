@@ -17,6 +17,10 @@ const pendingRequests = new (function () {
     let autoapprove_state = false;
     let autoapprove_settimeout = false;
 
+    const emitChanged = function () {
+        globalEvents.emit("pendingRequests.changed", Object.keys(conns).length);
+    }
+
     this.add = function (clientConnection, info) {
         const now = new Date();
         const client_id = clientConnection.getClientId();
@@ -46,6 +50,7 @@ const pendingRequests = new (function () {
             return false;
         }
 
+        emitChanged();
         globalEvents.emit("pendingRequests.new", client_id, info);
         return true;
     }
@@ -61,6 +66,7 @@ const pendingRequests = new (function () {
 
             conns[client_id].client.continueDeny();
             delete conns[client_id];
+            emitChanged();
 
             if (Object.keys(conns).length === 0) {
                 globalEvents.emit("pendingRequests.empty");
@@ -91,6 +97,7 @@ const pendingRequests = new (function () {
         accepted_hash[acceptHash] = new Date();
         conns[client_id].client.continue();
         delete conns[client_id];
+        emitChanged();
 
         setTimeout(function () {
             self.removeHash(acceptHash);

@@ -291,6 +291,39 @@ app.whenReady().then(() => {
         mainWindow.focus();
     });
 
+    let notification_batch = [];
+    let notification_batch_timer = false;
+
+    const flushNotificationBatch = function () {
+        notification_batch_timer = false;
+        const batch = notification_batch;
+        notification_batch = [];
+        if (!batch.length) {
+            return false;
+        }
+        if (batch.length === 1) {
+            myNotification.show(batch[0].title, batch[0].message, image);
+            return true;
+        }
+        const pending_total = pendingRequests.getRequestCount();
+        myNotification.show(`SSHAgent: ${batch.length} sign-requests`,
+            `${batch[0].message} +${batch.length-1} more (${pending_total} pending)`, image);
+        return true;
+    }
+
+    const queueNotification = function (title, message) {
+        notification_batch.push({ title: title, message: message });
+        const coalesce_ms = parseInt(UserSettings.get("notification.coalesce_ms", 0));
+        if (isNaN(coalesce_ms) || coalesce_ms <= 0) {
+            flushNotificationBatch();
+            return true;
+        }
+        if (!notification_batch_timer) {
+            notification_batch_timer = setTimeout(flushNotificationBatch, coalesce_ms);
+        }
+        return true;
+    }
+
     globalEvents.on("pendingRequests.new", function (connection_id, info) {
         app.emit("register-shortcuts");
         let NOTIFICATION_TITLE;
@@ -309,14 +342,16 @@ app.whenReady().then(() => {
             NOTIFICATION_TITLE = "SSHAgent sign-request (non-ssh)";
             NOTIFICATION_MESSAGE = `key: ${keyName}`;
         }
-        myNotification.show(NOTIFICATION_TITLE, NOTIFICATION_MESSAGE, image);
-        myTray.newMessage();
+        queueNotification(NOTIFICATION_TITLE, NOTIFICATION_MESSAGE);
+    });
+
+    globalEvents.on("pendingRequests.changed", function (count) {
+        myTray.setPendingCount(count);
         remote_send("pendingRequests.response", pendingRequests.getPendingRequests());
     });
 
     globalEvents.on("pendingRequests.empty", function () {
         app.emit("unregister-shortcuts");
-        myTray.noNewMessage();
         remote_send("pendingRequests.response", []);
     });
 

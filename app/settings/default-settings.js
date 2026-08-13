@@ -13,6 +13,7 @@ let default_settings = {
     "notification.popup_sound": { default: 1, description: "Popup sounds", type: "boolean" },
     "notification.popup_limit_count": { default: 1, description: "limit count", type: "number", min: 0, max: 3600  },
     "notification.popup_limit_interval": { default: 10, description: "limit check interval", type: "number", min: 0, max: 1000 },
+    "notification.coalesce_ms": { default: 15, description: "merge popups arriving within (ms)", type: "number", min: 0, max: 1000 },
     "controls.approve_last": { default: "F3", description: "Approve last sign request", type: "key" },
     "controls.approve_all": { default: "Control+Shift+F3", description: "Approve all pending sign request", type: "key" },
     "controls.autoapprove_seconds": { default: 15, description: "Autoapprove seconds after a single approve", type: "number", min: 0, max: 3600 },
@@ -140,5 +141,6 @@ default_settings["lock.idle_seconds"].validator = numberValidator;
 default_settings["log.memory_buffer_size"].validator = numberValidator;
 default_settings["notification.popup_limit_interval"].validator = numberValidator;
 default_settings["notification.popup_limit_count"].validator = numberValidator;
+default_settings["notification.coalesce_ms"].validator = numberValidator;
 
 module.exports = default_settings;
