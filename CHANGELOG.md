@@ -91,6 +91,11 @@ time.
 - The approve hotkey stopped working after the first press while requests were
   still queued. It walks the queue now, one request per press, and the binding
   still disappears once the queue is empty.
+- A hotkey that another application already holds is reported instead of being
+  treated as registered. The app used to ignore the result of the grab, so the
+  key silently did nothing and the request stayed in the list forever. Each new
+  pending request retries the grab, so it starts working as soon as the other
+  application lets the key go.
 - The tray kept showing the bypass icon after approving one request of a
   parallel batch, hiding the requests that were still waiting.
 - The dashboard list of pending requests now refreshes after a hotkey approval,

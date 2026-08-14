@@ -176,6 +176,7 @@ app.setName(appTitle)
 app.disableHardwareAcceleration()
 app.whenReady().then(() => {
     let shortcut_registered = false;
+    let shortcut_conflicts = {};
     const gotTheLock = app.requestSingleInstanceLock()
     if (!gotTheLock) {
         app.quit()
@@ -290,27 +291,36 @@ app.whenReady().then(() => {
     });
 
     app.on("register-shortcuts", function() {
-        if (!shortcut_registered) {
-            const key_ApproveLast = UserSettings.get("controls.approve_last", false);
-            const key_ApproveAll = UserSettings.get("controls.approve_all", false);
-            if (key_ApproveLast) {
-                globalShortcut.register(key_ApproveLast, () => {
-                    pendingRequests.acceptLastManual();
-                });
-                shortcut_registered = true;
+        const grab = function (accelerator, handler) {
+            if (!accelerator) {
+                return false;
             }
-            if (key_ApproveAll) {
-                globalShortcut.register(key_ApproveAll, () => {
-                    pendingRequests.acceptAllManual();
-                });
-                shortcut_registered = true;
+            if (globalShortcut.isRegistered(accelerator)) {
+                return true;
             }
+            if (globalShortcut.register(accelerator, handler)) {
+                delete shortcut_conflicts[accelerator];
+                return true;
+            }
+            if (!shortcut_conflicts.hasOwnProperty(accelerator)) {
+                shortcut_conflicts[accelerator] = true;
+                myLogger.add("warn", `cannot grab the ${accelerator} hotkey, another application is holding it`);
+            }
+            return false;
         }
+        const got_last = grab(UserSettings.get("controls.approve_last", false), function () {
+            pendingRequests.acceptLastManual();
+        });
+        const got_all = grab(UserSettings.get("controls.approve_all", false), function () {
+            pendingRequests.acceptAllManual();
+        });
+        shortcut_registered = got_last || got_all;
     });
 
     app.on("unregister-shortcuts", function() {
         globalShortcut.unregisterAll();
         shortcut_registered = false;
+        shortcut_conflicts = {};
     });
 
     app.on("before-quit", function () {
