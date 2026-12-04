@@ -18,11 +18,18 @@ time.
   registers under its unique bus name and answers property reads on both the
   `org.kde` and the `org.freedesktop` interface. None of the breaking changes
   of 43 to 45 touch the APIs this app uses.
+- electron-builder 26.15 to 26.18, electron-updater 6.8.9 to 6.8.11,
+  handlebars 4.7.9 to 4.7.10, strftime 0.10.1 to 0.10.3. The precompiled
+  templates come out byte-identical with the new handlebars.
 
 ### Security
 
 - Electron 42 no longer receives security fixes; only the three newest major
   versions (43, 44, 45) are supported.
+- handlebars 4.7.10 fixes three JavaScript injection advisories, and the
+  lockfile picks up fixed js-yaml, cross-spawn, undici, fast-uri, @xmldom/xmldom
+  and brace-expansion. What `npm audit` still reports (tar, minimatch) sits in
+  electron-builder's build-time tree and is only fixed in the 27 alpha.
 
 ## [1.0.4] - 2026-08-13
 
