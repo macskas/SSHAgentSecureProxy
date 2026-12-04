@@ -45,7 +45,8 @@
     },
     "mac": {
       "category": "public.app-category.utilities",
-      "identity": null,
+      "identity": "-",
+      "hardenedRuntime": false,
       "target": [
         "dmg"
       ]

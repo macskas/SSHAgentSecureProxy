@@ -6,7 +6,11 @@ const { sleep, freePort, waitFor, run, devtools } = require('../lib/helpers');
 
 const REPO = path.resolve(__dirname, '../..');
 const ELECTRON = path.join(REPO, 'node_modules/.bin/electron');
-const OUT = path.resolve(process.argv[2] || 'smoke-out');
+const args = process.argv.slice(2);
+const appIndex = args.indexOf('--app');
+const APP = appIndex >= 0 ? path.resolve(args[appIndex + 1]) : null;
+const OUT = path.resolve(args.find((a, i) => !a.startsWith('--') && (appIndex < 0 || i !== appIndex + 1)) || 'smoke-out');
+const VARIANT = APP ? `packaged app (${path.basename(APP)})` : 'source checkout';
 const SETTINGS_DIR = path.join(os.homedir(), 'Library', 'Application Support', 'SSHAuthorizationAgent');
 
 if (process.platform !== 'darwin' || (process.env.CI !== 'true' && !process.argv.includes('--force'))) {
@@ -53,7 +57,12 @@ const screenshot = (name) => {
 
     const cdpPort = await freePort();
     const inspectPort = await freePort();
-    children.push(spawn(ELECTRON, [REPO, `--remote-debugging-port=${cdpPort}`, `--inspect=${inspectPort}`], {
+    if (APP) {
+        const sign = spawnSync('codesign', ['-dv', APP.replace(/\/Contents\/MacOS\/[^/]+$/, '')], { encoding: 'utf8' });
+        note(`codesign: ${(sign.stderr || '').split('\n').filter((l) => /^(Signature|TeamIdentifier|Identifier|flags)|CodeDirectory/.test(l)).join('; ') || sign.stderr.trim()}`);
+    }
+    const debugFlags = [`--remote-debugging-port=${cdpPort}`, `--inspect=${inspectPort}`];
+    children.push(spawn(APP || ELECTRON, APP ? debugFlags : [REPO, ...debugFlags], {
         env: { ...process.env, SSH_AUTH_SOCK: agentSock },
         stdio: ['ignore', fs.openSync(path.join(OUT, 'app.log'), 'w'), fs.openSync(path.join(OUT, 'app.err'), 'w')],
     }));
@@ -61,7 +70,7 @@ const screenshot = (name) => {
     const page = await devtools(cdpPort, (t) => t.type === 'page' && t.url.includes('index.html'));
     await waitFor(() => fs.existsSync(proxySock), 30000);
     const main = await devtools(inspectPort, () => true);
-    const appModule = (rel) => `process.mainModule.require(${JSON.stringify(path.join(REPO, 'app', rel))})`;
+    const appModule = (rel) => `process.mainModule.require(require('path').join(require('electron').app.getAppPath(), 'app', ${JSON.stringify(rel)}))`;
     const windowState = async () => JSON.parse(await main.evaluate("JSON.stringify(require('electron').BrowserWindow.getAllWindows().map(w => ({ page: w.webContents.getURL().split('/').pop(), title: w.getTitle(), visible: w.isVisible(), focused: w.isFocused() })))"));
     const windowOf = async (page) => (await windowState()).find((w) => w.page === page);
     const MAIN = "require('electron').BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('index.html'))";
@@ -138,7 +147,7 @@ const screenshot = (name) => {
 })().catch((e) => {
     check('smoke test ran to the end', false, e.message);
 }).finally(() => {
-    const summary = ['## macOS smoke test', '', ...results.map((r) => `- ${r.ok ? '✅' : '❌'} ${r.name}${r.detail ? ` — \`${r.detail.slice(0, 200)}\`` : ''}`),
+    const summary = [`## macOS smoke test: ${VARIANT}`, '', ...results.map((r) => `- ${r.ok ? '✅' : '❌'} ${r.name}${r.detail ? ` — \`${r.detail.slice(0, 200)}\`` : ''}`),
         '', ...notes.map((n) => `- ℹ️ ${n}`), ''].join('\n');
     fs.writeFileSync(path.join(OUT, 'summary.md'), summary);
     if (process.env.GITHUB_STEP_SUMMARY) {

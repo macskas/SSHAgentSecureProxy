@@ -1,7 +1,8 @@
 name: macOS smoke test
 
 # Starts the real app on a macOS runner: window, dock activate, proxy, a
-# signature through the approval queue, the custom bypass window, dark theme.
+# signature through the approval queue, the custom bypass window, dark theme;
+# once from the source checkout and once as the ad-hoc signed packaged app.
 # Not part of the release; the release workflow runs the unit tests itself.
 on:
   push:
@@ -29,8 +30,14 @@ jobs:
     - run: npm ci
     - run: npm run compile-templates
     - run: npm test
-    - name: Smoke test
-      run: node tools/macos-smoke/smoke.js smoke-out
+    - name: Smoke test, source checkout
+      run: node tools/macos-smoke/smoke.js smoke-out/source
+    - name: Build the app, ad-hoc signed
+      if: always()
+      run: npx electron-builder --mac dir --publish never
+    - name: Smoke test, packaged app
+      if: always()
+      run: node tools/macos-smoke/smoke.js smoke-out/packaged --app dist/mac-arm64/SSHAgentSecureUI.app/Contents/MacOS/SSHAgentSecureUI
     - name: Screenshots and logs
       if: always()
       uses: actions/upload-artifact@v7
