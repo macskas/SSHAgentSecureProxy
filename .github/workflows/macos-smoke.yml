@@ -1,0 +1,40 @@
+name: macOS smoke test
+
+# Starts the real app on a macOS runner: window, dock activate, proxy, a
+# signature through the approval queue, the custom bypass window, dark theme.
+# Not part of the release; the release workflow runs the unit tests itself.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: macos-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+    - name: Use Node.js
+      uses: actions/setup-node@v7
+      with:
+        node-version: 24
+        cache: npm
+    - run: npm ci
+    - run: npm run compile-templates
+    - run: npm test
+    - name: Smoke test
+      run: node tools/macos-smoke/smoke.js smoke-out
+    - name: Screenshots and logs
+      if: always()
+      uses: actions/upload-artifact@v7
+      with:
+        name: macos-smoke
+        path: smoke-out/
+        retention-days: 14
