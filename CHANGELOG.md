@@ -9,6 +9,19 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Fixed
+
+- The dock showed a generic gear for the app window on GNOME (22.04) since the
+  desktop entry exists. The window is matched to the entry by its `WM_CLASS`,
+  and GNOME then takes the entry's icon instead of the window's own; the entry
+  named a themed icon (`Icon=ssh-agent-secure-ui`) in an icon directory the
+  shell had not loaded. The entry now points `Icon=` at the absolute path of
+  the installed PNG, carries `StartupWMClass=ssh-agent-secure-ui`, and existing
+  entries are rewritten on the next start. The main window also gets the icon
+  set explicitly.
+
 ## [1.0.10] - 2026-12-04
 
 ### Added

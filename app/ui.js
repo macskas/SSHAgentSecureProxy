@@ -236,6 +236,7 @@ app.whenReady().then(() => {
         height: UserSettings.get("window.height"),
         backgroundColor: 'lightgray',
         title: appTitle,
+        icon: image,
         show: false,
         frame: true,
         webPreferences: {

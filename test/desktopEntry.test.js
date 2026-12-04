@@ -31,9 +31,18 @@ describe('desktop entry for the AppImage', () => {
         assert.deepEqual(result, { status: 'created', file: entryFile });
         const text = fs.readFileSync(entryFile, 'utf8');
         assert.match(text, /^Exec="\/home\/me\/Applications\/SSHAgentSecureUI-1\.0\.8\.AppImage"$/m);
-        assert.match(text, /^Icon=ssh-agent-secure-ui$/m);
+        assert.equal(text.match(/^Icon=(.*)$/m)[1], iconTarget);
+        assert.match(text, /^StartupWMClass=ssh-agent-secure-ui$/m);
         assert.deepEqual(fs.readFileSync(iconTarget), fs.readFileSync(iconFile));
         assert.equal(fs.statSync(entryFile).mode & 0o111, 0);
+    });
+
+    it('moves an entry written with a themed icon name to the absolute icon path', () => {
+        fs.mkdirSync(path.dirname(entryFile), { recursive: true });
+        fs.writeFileSync(entryFile, desktopEntryContent('/home/me/Applications/SSHAgentSecureUI.AppImage'));
+        assert.match(fs.readFileSync(entryFile, 'utf8'), /^Icon=ssh-agent-secure-ui$/m);
+        assert.equal(ensure('/home/me/Applications/SSHAgentSecureUI.AppImage').status, 'updated');
+        assert.equal(fs.readFileSync(entryFile, 'utf8').match(/^Icon=(.*)$/m)[1], iconTarget);
     });
 
     it('leaves an up to date entry untouched', () => {
@@ -76,7 +85,7 @@ describe('desktop entry for the AppImage', () => {
     for (const appImage of ['/home/me/Applications/SSHAgentSecureUI.AppImage', '/home/me/My Apps/$weird "name".AppImage']) {
         it(`passes desktop-file-validate for ${appImage}`, { skip: !haveValidator && 'desktop-file-validate not installed' }, () => {
             const file = path.join(home, 'check.desktop');
-            fs.writeFileSync(file, desktopEntryContent(appImage));
+            fs.writeFileSync(file, desktopEntryContent(appImage, '/home/me/.local/share/icons/hicolor/512x512/apps/ssh-agent-secure-ui.png'));
             const res = spawnSync('desktop-file-validate', [file], { encoding: 'utf8' });
             assert.equal(res.status, 0, res.stdout + res.stderr);
             assert.equal(res.stdout.trim(), '');

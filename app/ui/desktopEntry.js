@@ -7,7 +7,7 @@ const MARKER = "X-SSHAgentSecureUI-Generated=true";
 
 const quoteExec = (file) => `"${file.replace(/(["`$\\])/g, "\\$1")}"`;
 
-const desktopEntryContent = function (appImage) {
+const desktopEntryContent = function (appImage, iconPath) {
     return [
         "[Desktop Entry]",
         "Type=Application",
@@ -15,9 +15,10 @@ const desktopEntryContent = function (appImage) {
         "Comment=SSH agent proxy that asks before every signature",
         `TryExec=${appImage}`,
         `Exec=${quoteExec(appImage)}`,
-        `Icon=${DESKTOP_ID}`,
+        `Icon=${iconPath || DESKTOP_ID}`,
         "Terminal=false",
         "Categories=Utility;",
+        `StartupWMClass=${DESKTOP_ID}`,
         MARKER,
         "",
     ].join("\n");
@@ -57,10 +58,12 @@ const ensureDesktopEntry = function ({ appImage, iconFile, env = process.env, ho
         return { status: "foreign", file: desktopFile };
     }
 
-    const result = writeIfChanged(desktopFile, desktopEntryContent(appImage));
+    let iconPath = null;
     if (iconFile) {
-        writeIfChanged(path.join(dataHome, "icons", "hicolor", "512x512", "apps", `${DESKTOP_ID}.png`), fs.readFileSync(iconFile));
+        iconPath = path.join(dataHome, "icons", "hicolor", "512x512", "apps", `${DESKTOP_ID}.png`);
+        writeIfChanged(iconPath, fs.readFileSync(iconFile));
     }
+    const result = writeIfChanged(desktopFile, desktopEntryContent(appImage, iconPath));
     return { status: result || "unchanged", file: desktopFile };
 }
 
