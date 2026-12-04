@@ -432,6 +432,7 @@ app.whenReady().then(() => {
 
     globalEvents.on("pendingRequests.changed", function (count) {
         myTray.setPendingCount(count);
+        app.setBadgeCount(count);
         remote_send("pendingRequests.response", pendingRequests.getPendingRequests());
     });
 

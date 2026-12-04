@@ -11,6 +11,13 @@ time.
 
 ## [Unreleased]
 
+### Added
+
+- The pending count on the dock icon. `app.setBadgeCount()` emits the
+  `com.canonical.Unity.LauncherEntry` signal for
+  `application://ssh-agent-secure-ui.desktop`, which the Ubuntu Dock draws on
+  the icon of the matching desktop entry; on macOS it is the dock badge.
+
 ### Fixed
 
 - The dock showed a generic gear for the app window on GNOME (22.04) since the
