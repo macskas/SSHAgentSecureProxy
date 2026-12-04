@@ -62,7 +62,7 @@ const SSHModesLockAndBypass = new (function () {
     }
 
     const _init = function () {
-        setInterval(internal_checkers, powerLockCheckInterval);
+        setInterval(internal_checkers, powerLockCheckInterval).unref();
         globalEvents.on("tray.SSHModes", function (arg1, arg2) {
             if (arg1 === "bypass-temp") {
                 self.setTempBypass(arg2);

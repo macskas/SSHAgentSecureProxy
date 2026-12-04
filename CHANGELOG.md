@@ -9,6 +9,18 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Fixed
+
+- `npm test` sometimes lost the last results of a test file and still reported
+  success: about one run in twenty locally, and once in CI. `--test-force-exit`
+  ends each test process as soon as its tests are done, which could cut off
+  results that were still on their way to the runner. The flag is gone. It was
+  there because the idle check interval and the timers that expire remembered
+  decisions and auto-approve kept the process alive; they are `unref()`ed now,
+  which changes nothing in the app, where Electron keeps running anyway.
+
 ## [1.0.8] - 2026-12-04
 
 ### Added

@@ -84,7 +84,7 @@ const pendingRequests = new (function () {
 
             setTimeout(function () {
                 self.removeDeniedHash(deniedHash);
-            }, deniedHashTimeout*1000);
+            }, deniedHashTimeout*1000).unref();
 
             SSHStats.add_decision("denied");
             conns[client_id].client.continueDeny();
@@ -137,7 +137,7 @@ const pendingRequests = new (function () {
 
         setTimeout(function () {
             self.removeHash(acceptHash);
-        }, acceptedHashTimeout*1000);
+        }, acceptedHashTimeout*1000).unref();
 
         if (Object.keys(conns).length === 0) {
             globalEvents.emit("pendingRequests.empty");
@@ -167,7 +167,7 @@ const pendingRequests = new (function () {
                 autoapprove_state = false;
                 autoapprove_settimeout = false;
                 globalEvents.emit("pendingRequests.autoapprove.disabled");
-            }, AutoApprove_seconds * 1000);
+            }, AutoApprove_seconds * 1000).unref();
         }
         return this.accept(client_id);
     }

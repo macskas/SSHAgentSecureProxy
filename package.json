@@ -5,7 +5,7 @@
   "main": "./app/index.js",
   "scripts": {
     "compile-templates": "handlebars ./app/resources/tpl/*.hbs -c handlebars/runtime -f app/resources/tpl/compiled.js",
-    "test": "node --test --test-force-exit \"test/*.test.js\"",
+    "test": "node --test \"test/*.test.js\"",
     "start": "electron . --no-sandbox",
     "pack": "electron-builder --dir",
     "build": "electron-builder --publish never",
