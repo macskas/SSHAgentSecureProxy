@@ -9,6 +9,36 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Added
+
+- dbus-native for the portal calls: pure JavaScript, its only dependency is
+  xml2js.
+- Tests for the backend choice, the accelerator to portal trigger conversion,
+  and the portal client against a fake portal on a private `dbus-daemon`
+  (skipped where `dbus-daemon` is not installed).
+
+### Fixed
+
+- On Wayland only one of the two hotkeys worked. Electron binds global
+  shortcuts through the xdg GlobalShortcuts portal there and names each one
+  after `Command::AcceleratorToString()`, which returns an empty string for
+  F-keys and for keys without Ctrl or Alt, so the default `F3` and
+  `Ctrl+Shift+F3` got the same id and the second replaced the first
+  (electron/electron#52223). On a Wayland session the app now talks to the
+  portal itself over D-Bus, with its own ids (`approve_last`, `approve_all`),
+  and offers the configured keys as the preferred triggers. As before, the
+  shortcuts are only bound while a sign request is waiting: a portal session is
+  opened for the first pending request and closed when the queue is empty. A
+  cancelled confirmation dialog is not shown again until the keys change or
+  the app restarts. X11, XWayland (`--ozone-platform=x11`) and macOS keep the
+  Electron path, and so will a Wayland session once
+  `PORTAL_SHORTCUTS_FIXED_IN` in `app/hotkeys/hotkeyBackend.js` names the first
+  Electron release with the fix. Without a GlobalShortcuts portal the app falls
+  back to Electron. `controls.hotkey_backend` (`auto`, `electron`, `portal`) in
+  the settings file overrides the choice.
+
 ## [1.0.6] - 2026-12-04
 
 ### Fixed

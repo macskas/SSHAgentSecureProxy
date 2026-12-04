@@ -37,6 +37,14 @@ How to start?
 - npm start
 
 
+Hotkeys on Wayland
+-----------
+On a Wayland session the hotkeys are bound through the xdg GlobalShortcuts portal directly, not through Electron, because Electron gives F-keys and keys without Ctrl or Alt the same portal id, so `F3` and `Ctrl+Shift+F3` overwrite each other ([electron/electron#52223](https://github.com/electron/electron/issues/52223)). X11 and macOS keep using Electron.
+
+- The desktop asks you to confirm the shortcuts the first time a sign request is waiting. The keys set in the app are only offered as a default: what you pick in that dialog, or later in the desktop settings, is what counts.
+- The portal recognises the app by its `.desktop` file, so start it from a desktop entry (for example an AppImage integrated into the menu), not from a terminal.
+- `controls.hotkey_backend` in `~/.config/SSHAuthorizationAgent/default.json` overrides the choice: `auto` (default), `electron` or `portal`. It is read at startup, and the log tells which one is in use and why.
+
 How to debug?
 -----------
 ```

@@ -17,6 +17,9 @@ const globalEvents = require('./globalEvents');
 const SSHKeylisterCient = require('./ssh-agent/SSHKeylisterClient');
 const AutoUpdater = require('./ui/AutoUpdater');
 const { installShutdownHandlers } = require('./shutdownSignals');
+const { chooseHotkeyBackend } = require('./hotkeys/hotkeyBackend');
+const HotkeyManager = require('./hotkeys/HotkeyManager');
+const PortalShortcuts = require('./hotkeys/PortalShortcuts');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -26,6 +29,28 @@ if (!app) {
 app.commandLine.appendSwitch("disable-http-cache", '-autoplay-policy', 'no-user-gesture-required');
 
 let mainWindow = null;
+let hotkeys = null;
+
+const createHotkeys = function () {
+    const { backend, reason } = chooseHotkeyBackend({
+        platform: process.platform,
+        env: process.env,
+        ozonePlatform: app.commandLine.getSwitchValue("ozone-platform"),
+        ozonePlatformHint: app.commandLine.getSwitchValue("ozone-platform-hint"),
+        electronVersion: process.versions.electron,
+        setting: UserSettings.get("controls.hotkey_backend", "auto"),
+    });
+    return new HotkeyManager({
+        globalShortcut,
+        backend,
+        reason,
+        logger: myLogger,
+        createPortal: () => new PortalShortcuts({
+            createBus: () => require('dbus-native').sessionBus(),
+            logger: myLogger,
+        }),
+    });
+}
 
 const remote_send = function (...args) {
     if (!mainWindow || !mainWindow.webContents)
@@ -176,8 +201,6 @@ ipcMain.on("about.upgrade", function (event) {
 app.setName(appTitle)
 app.disableHardwareAcceleration()
 app.whenReady().then(() => {
-    let shortcut_registered = false;
-    let shortcut_conflicts = {};
     const gotTheLock = app.requestSingleInstanceLock()
     if (!gotTheLock) {
         app.quit()
@@ -187,6 +210,7 @@ app.whenReady().then(() => {
     let resizeTimer = false;
 
     UserSettings.setUserDataPath("default", app.getPath("userData"));
+    hotkeys = createHotkeys();
     const image = nativeImage.createFromPath(path.join(__dirname, "resources/agent-icon-default.png"));
 
     let first_run = UserSettings.get("app.first_run", 0);
@@ -292,36 +316,24 @@ app.whenReady().then(() => {
     });
 
     app.on("register-shortcuts", function() {
-        const grab = function (accelerator, handler) {
-            if (!accelerator) {
-                return false;
-            }
-            if (globalShortcut.isRegistered(accelerator)) {
-                return true;
-            }
-            if (globalShortcut.register(accelerator, handler)) {
-                delete shortcut_conflicts[accelerator];
-                return true;
-            }
-            if (!shortcut_conflicts.hasOwnProperty(accelerator)) {
-                shortcut_conflicts[accelerator] = true;
-                myLogger.add("warn", `cannot grab the ${accelerator} hotkey, another application is holding it`);
-            }
-            return false;
-        }
-        const got_last = grab(UserSettings.get("controls.approve_last", false), function () {
-            pendingRequests.acceptLastManual();
-        });
-        const got_all = grab(UserSettings.get("controls.approve_all", false), function () {
-            pendingRequests.acceptAllManual();
-        });
-        shortcut_registered = got_last || got_all;
+        hotkeys.register([
+            {
+                id: "approve_last",
+                accelerator: UserSettings.get("controls.approve_last", false),
+                description: UserSettings.getMeta("controls.approve_last").description,
+                handler: () => pendingRequests.acceptLastManual(),
+            },
+            {
+                id: "approve_all",
+                accelerator: UserSettings.get("controls.approve_all", false),
+                description: UserSettings.getMeta("controls.approve_all").description,
+                handler: () => pendingRequests.acceptAllManual(),
+            },
+        ]);
     });
 
     app.on("unregister-shortcuts", function() {
-        globalShortcut.unregisterAll();
-        shortcut_registered = false;
-        shortcut_conflicts = {};
+        hotkeys.unregister();
     });
 
     app.on("before-quit", function () {
@@ -474,7 +486,11 @@ app.on('window-all-closed', () => {
 
 app.on('will-quit', () => {
     SSHAgentServer.shutdown();
-    globalShortcut.unregisterAll();
+    if (hotkeys) {
+        hotkeys.close();
+    } else {
+        globalShortcut.unregisterAll();
+    }
 });
 
 installShutdownHandlers({
