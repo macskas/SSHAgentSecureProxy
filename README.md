@@ -84,10 +84,16 @@ How to debug?
 
 Screenshots
 -----------
-![Screenshot1](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/notification-with-ui.jpg "Screenshot1")
-![Screenshot2](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/tray-menu-open.png "Screenshot2")
-![Screenshot3](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/ssh-add-list-masked-keys.png "Screenshot3")
-![Screenshot4](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-stats.png "Screenshot4")
-![Screenshot5](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-settings.png "Screenshot5")
-![Screenshot6](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-logs.png "Screenshot6")
-![Screenshot7](https://raw.githubusercontent.com/macskas/SSHAgentSecureProxy/master/.github/screenshots/menu-about.png "Screenshot7")
+![Notification with the UI](.github/screenshots/notification-with-ui.jpg "Notification with the UI")
+![Tray menu](.github/screenshots/tray-menu-open.png "Tray menu")
+![ssh-add -l with masked key names](.github/screenshots/ssh-add-list-masked-keys.png "ssh-add -l with masked key names")
+
+The window follows the system colour scheme; the theme button in the menu bar switches between system, light and dark.
+
+| | Light | Dark |
+|---|---|---|
+| Dashboard | ![Dashboard](.github/screenshots/menu-dashboard.png) | ![Dashboard, dark](.github/screenshots/menu-dashboard-dark.png) |
+| Stats | ![Stats](.github/screenshots/menu-stats.png) | ![Stats, dark](.github/screenshots/menu-stats-dark.png) |
+| Logs | ![Logs](.github/screenshots/menu-logs.png) | ![Logs, dark](.github/screenshots/menu-logs-dark.png) |
+| Settings | ![Settings](.github/screenshots/menu-settings.png) | ![Settings, dark](.github/screenshots/menu-settings-dark.png) |
+| About | ![About](.github/screenshots/menu-about.png) | ![About, dark](.github/screenshots/menu-about-dark.png) |
