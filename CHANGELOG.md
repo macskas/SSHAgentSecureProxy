@@ -19,11 +19,18 @@ time.
   ("Approve 3" on a merged popup), Approve all decides everything pending.
   A popup closes itself once its requests are decided elsewhere, so no stale
   button is left. The `notification.actions` setting turns the buttons off.
-- Pending requests in the tray menu: "approve all (N)" and "deny all (N)"
-  decide the requests the menu showed, and the newest five are listed as
-  `user@server (key)` with their own approve and deny. The server name is the
-  one from known_hosts, as in the notification; the menu is rebuilt whenever
-  the set of pending requests changes.
+- "approve all (N)" and "deny all (N)" in the tray menu, under `show`, while
+  requests are pending. They decide the requests the menu showed, not ones
+  that arrived after it was built. No per-request entries: with thirty
+  parallel logins a list would only be noise.
+- "tmp: bypass (custom…)" in the tray menu opens a small window that takes any
+  bypass length from 1 to 86400 seconds; the choice is logged.
+
+### Changed
+
+- The tray menu is rebuilt at most every 400 ms while the pending requests
+  change, and at least every 2 s during a steady stream, instead of on every
+  request.
 
 ## [1.0.12] - 2026-12-04
 

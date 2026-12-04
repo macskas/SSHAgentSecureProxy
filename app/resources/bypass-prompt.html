@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'self'">
+    <meta name="color-scheme" content="light dark">
+    <title>Temporary bypass</title>
+    <style>
+        :root {
+            --bg: #ffffff;
+            --ink: #212529;
+            --muted: #6c757d;
+            --line: #ced4da;
+            --field: #ffffff;
+            --bad: #c82333;
+            --accent: #28a745;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #1b1e24;
+                --ink: #d7dae0;
+                --muted: #98a0ad;
+                --line: #444a56;
+                --field: #252932;
+                --bad: #f07178;
+                --accent: #2f9e4f;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 18px 20px;
+            background: var(--bg);
+            color: var(--ink);
+            font: 14px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .hint {
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .row {
+            display: flex;
+            gap: 8px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 6px 10px;
+            font-size: 15px;
+            color: var(--ink);
+            background: var(--field);
+            border: 1px solid var(--line);
+            border-radius: 4px;
+        }
+
+        input:focus {
+            outline: 2px solid var(--accent);
+            outline-offset: -1px;
+        }
+
+        button {
+            padding: 6px 14px;
+            font-size: 14px;
+            border-radius: 4px;
+            border: 1px solid var(--line);
+            background: transparent;
+            color: var(--ink);
+            cursor: pointer;
+        }
+
+        button.primary {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .error {
+            min-height: 18px;
+            margin-top: 8px;
+            color: var(--bad);
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+<form id="bypass-form" autocomplete="off">
+    <label for="seconds">Bypass sign requests for</label>
+    <div class="hint">Every sign request is approved without asking until this runs out. 1 to 86400 seconds.</div>
+    <div class="row">
+        <input id="seconds" name="seconds" inputmode="numeric" placeholder="seconds, e.g. 3600" autofocus>
+        <button type="submit" class="primary">Bypass</button>
+        <button type="button" id="cancel">Cancel</button>
+    </div>
+    <div class="error" id="error" role="alert"></div>
+</form>
+<script src="bypass-prompt.js"></script>
+</body>
+</html>

@@ -3,6 +3,7 @@ const path = require('path');
 const UserSettings = require("../settings/usersettings");
 const globalEvents = require('../globalEvents');
 const { trayPendingItems } = require('./trayPendingItems');
+const { createCoalescer } = require('./coalescer');
 
 
 const myTray = new (function () {
@@ -16,6 +17,7 @@ const myTray = new (function () {
     let tray_icon_key = false;
     let menu_pending_key = null;
     let pending_requests = [];
+    const menuRebuild = createCoalescer({ quietMs: 400, maxMs: 2000, run: () => self.updateTrayMenu() });
 
     const tray_size = process.platform === 'darwin' ? [ 24, 24 ] : [ 128, 128 ];
 
@@ -95,10 +97,13 @@ const myTray = new (function () {
             tray_mode = wanted_mode;
         }
         tray.setToolTip(pending_count > 0 ? `pending sign-requests: ${pending_count}` : "SSH agent ui");
-        const pending_key = JSON.stringify(pending_requests);
-        if (menu_pending_key !== pending_key) {
+        const pending_key = pending_requests.join(",");
+        if (menu_pending_key === null) {
             menu_pending_key = pending_key;
-            self.updateTrayMenu();
+            menuRebuild.flush();
+        } else if (menu_pending_key !== pending_key) {
+            menu_pending_key = pending_key;
+            menuRebuild.poke();
         }
     }
 
@@ -140,9 +145,7 @@ const myTray = new (function () {
             accept_seconds_list.sort(function (a, b) { return a-b });
         }
 
-        let menuItems = trayPendingItems(pending_requests, function (action, ids) {
-            globalEvents.emit("tray.pendingRequests", action, ids);
-        });
+        let menuItems = [];
         menuItems.push({
             label: 'show',
             click: () => {
@@ -152,6 +155,9 @@ const myTray = new (function () {
         menuItems.push({
             type: "separator"
         });
+        menuItems.push(...trayPendingItems(pending_requests, function (action, ids) {
+            globalEvents.emit("tray.pendingRequests", action, ids);
+        }));
         menuItems.push({
             label: 'mode: default',
             click: () => {
@@ -175,21 +181,23 @@ const myTray = new (function () {
             type: "separator"
         });
 
-        if (accept_seconds_list.length) {
-            if (accept_seconds_list.length) {
-                for (let i = 0; i < accept_seconds_list.length; i++) {
-                    menuItems.push({
-                        label: `tmp: bypass (${accept_seconds_list[i]}s)`,
-                        click: () => {
-                            globalEvents.emit("tray.SSHModes", "bypass-temp", accept_seconds_list[i]);
-                        }
-                    });
-                }
-            }
+        for (let i = 0; i < accept_seconds_list.length; i++) {
             menuItems.push({
-                type: "separator"
+                label: `tmp: bypass (${accept_seconds_list[i]}s)`,
+                click: () => {
+                    globalEvents.emit("tray.SSHModes", "bypass-temp", accept_seconds_list[i]);
+                }
             });
         }
+        menuItems.push({
+            label: 'tmp: bypass (custom…)',
+            click: () => {
+                globalEvents.emit("tray.bypassPrompt");
+            }
+        });
+        menuItems.push({
+            type: "separator"
+        });
 
         menuItems.push({
             label: 'quit',
