@@ -26,6 +26,7 @@ const SSHAgentServer = new (function () {
     let serverState = STATE_SERVER_STOPPED;
     let q = [];
     let live_listen_socket_path = false;
+    let socket_overridden = false;
 
     const cleanup_socket = function () {
         try {
@@ -69,6 +70,7 @@ const SSHAgentServer = new (function () {
                 console.log("restoreSocket()::unlinkSync", remote_path);
             }
             fs.renameSync(remote_path_rename, remote_path);
+            socket_overridden = false;
             logger.add("info", `restoreSocket(): rename(${remote_path_rename}, ${remote_path})`);
             remote_socket_path = remote_path;
             listen_socket_path = UserSettings.get("agent.listen_path");
@@ -99,6 +101,7 @@ const SSHAgentServer = new (function () {
             return false;
         }
         fs.renameSync(remote_path, remote_path_rename);
+        socket_overridden = true;
         logger.add("info", `overrideSocket(): rename(${remote_path}, ${remote_path_rename})`);
         const listen_path_new = remote_path + OVERRIDE_SOCKET_SUFFIX_NEW;
         remote_socket_path = remote_path_rename;
@@ -159,6 +162,21 @@ const SSHAgentServer = new (function () {
         }
     }
 
+    this.shutdown = function () {
+        if (serverState === STATE_SERVER_STARTED) {
+            serverState = STATE_SERVER_STOPPING;
+            unixServer.close();
+            connections.closeAll();
+        }
+        if (socket_overridden) {
+            try {
+                restoreSocket();
+            } catch (e) {
+                logger.add("error", `shutdown(): cannot restore the agent socket (${e.message})`);
+            }
+        }
+    }
+
     this.isRunning = function () {
         if (serverState === STATE_SERVER_STARTED) {
             return true;
@@ -183,8 +201,12 @@ const SSHAgentServer = new (function () {
             live_listen_socket_path = listen_socket_path;
             logger.add("info", `SSH Agent proxy server started at: ${listen_socket_path}`);
             serverState = STATE_SERVER_STARTED;
+            try {
+                overrideSocketListening();
+            } catch (e) {
+                logger.add("error", `cannot move the proxy socket into place (${e.message})`);
+            }
             globalEvents.emit("sshagentserver.state-change", serverState);
-            overrideSocketListening();
         });
 
         unixServer.on("error", function (err) {

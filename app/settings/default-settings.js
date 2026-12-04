@@ -89,7 +89,7 @@ default_settings["agent.remote_path"].validator = function (lVal) {
         ret[0] = 2;
         ret[1] = "Dir does not exist";
     } else {
-        const file_stat = fs.statSync(lVal);
+        const file_stat = fs.statSync(lVal, { throwIfNoEntry: false });
         if (file_stat) {
             if (!file_stat.isSocket()) {
                 ret[0] = 2;

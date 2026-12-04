@@ -36,16 +36,8 @@ const SSHModesLockAndBypass = new (function () {
     }
 
     const powerLockCheck = function () {
-        const idle_seconds_limit = UserSettings.get("lock.idle_seconds", 0);
-        let idle_seconds_limit_int = 0;
-        if (!idle_seconds_limit)
-            return false;
-        if (typeof  idle_seconds_limit === "number") {
-            idle_seconds_limit_int = idle_seconds_limit;
-        } else {
-            idle_seconds_limit_int = parseInt(idle_seconds_limit);
-        }
-        if (idle_seconds_limit_int <= 0) {
+        const idle_seconds_limit = parseInt(UserSettings.get("lock.idle_seconds", 0), 10);
+        if (!(idle_seconds_limit > 0)) {
             if (locked_by_idle !== false) {
                 locked_by_idle = false;
                 lockStateChange();
@@ -55,7 +47,7 @@ const SSHModesLockAndBypass = new (function () {
 
         if (powerMonitor && powerMonitor.getSystemIdleTime) {
             const idle_seconds = powerMonitor.getSystemIdleTime();
-            if (idle_seconds_limit_int && idle_seconds >= idle_seconds_limit) {
+            if (idle_seconds >= idle_seconds_limit) {
                 if (locked_by_idle !== true) {
                     locked_by_idle = true;
                     lockStateChange();

@@ -33,6 +33,26 @@ time.
   handlebars 4.7.9 to 4.7.10, strftime 0.10.1 to 0.10.3. The precompiled
   templates come out byte-identical with the new handlebars.
 
+### Fixed
+
+- The original agent socket is put back when the proxy gets SIGTERM, SIGINT or
+  SIGHUP (`kill`, Ctrl+C in a terminal, systemd stop). It was only restored
+  from `before-quit`, which a signal never reaches, so `SSH_AUTH_SOCK` was left
+  pointing at a dead socket and ssh failed with "Connection refused" until the
+  next start. Quitting now restores the socket synchronously instead of after
+  the asynchronous server close, and only the instance that took over the
+  socket restores it, so a second instance that quits at once leaves the
+  running one alone. After `kill -9` the next start still recovers the socket
+  as before.
+- The proxy socket is moved onto the agent path before the server reports
+  itself as started. It used to report first, which left a moment in which the
+  agent path did not exist at all.
+- Setting `agent.remote_path` to a socket that does not exist yet gives the
+  intended "remote socket does not exist yet" warning; the check threw instead.
+- The idle lock is lifted when `lock.idle_seconds` is set to 0 while it is
+  active. A limit of 0 returned before the unlock branch, so SSH stayed blocked
+  until the app was restarted.
+
 ### Security
 
 - Electron 42 no longer receives security fixes; only the three newest major

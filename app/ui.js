@@ -16,6 +16,7 @@ const SSHStats = require('./ssh-agent/SSHStats');
 const globalEvents = require('./globalEvents');
 const SSHKeylisterCient = require('./ssh-agent/SSHKeylisterClient');
 const AutoUpdater = require('./ui/AutoUpdater');
+const { installShutdownHandlers } = require('./shutdownSignals');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -472,8 +473,16 @@ app.on('window-all-closed', () => {
 })
 
 app.on('will-quit', () => {
-    SSHAgentServer.stop();
+    SSHAgentServer.shutdown();
     globalShortcut.unregisterAll();
+});
+
+installShutdownHandlers({
+    cleanup: () => SSHAgentServer.shutdown(),
+    quit: () => {
+        app.quit();
+        setTimeout(() => app.exit(0), 3000).unref();
+    }
 });
 
 
