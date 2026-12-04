@@ -6,10 +6,17 @@ const globalEvents = require('../globalEvents');
 const logger = require("../logger");
 const SSHStats = require('./SSHStats');
 
-const requestDetails = function (info) {
+const requestSummary = function (info) {
+    if (!info.username) {
+        return "type: non-ssh";
+    }
     const host = info.host_log ? `, host: ${info.host_log}` : "";
     const version = info.ssh_version ? `, ${info.ssh_version}` : "";
-    return `${host}${version}`;
+    return `type: ssh (${info.pkalg}), username: ${info.username}${host}${version}`;
+}
+
+const bypassReason = function () {
+    return SSHModes.getLockMode().manual_ssh_mode === "bypass-temp" ? "temporary bypass" : "bypass mode";
 }
 
 const pendingRequests = new (function () {
@@ -48,25 +55,27 @@ const pendingRequests = new (function () {
         conns[client_id] = { client: clientConnection, info: info, created_at: now };
         last_request = client_id;
 
-        if (SSHModes.isBypass()) {
+        const approveAutomatically = (reason) => {
+            logger.add("info", `Sign request automatically approved (${reason}). ${requestSummary(info)}`);
             SSHStats.add_decision("approved_automatically");
             this.accept(client_id);
             return true;
+        };
+
+        if (SSHModes.isBypass()) {
+            return approveAutomatically(bypassReason());
         }
 
         if (autoapprove_state) {
-            SSHStats.add_decision("approved_automatically");
-            this.accept(client_id);
-            return true;
+            return approveAutomatically("auto-approve after a manual approval");
         }
 
         if (accepted_hash.hasOwnProperty(info.hash)) {
-            SSHStats.add_decision("approved_automatically");
-            this.accept(client_id);
-            return true;
+            return approveAutomatically(`same data approved in the last ${acceptedHashTimeout}s`);
         }
 
         if (denied_hash.hasOwnProperty(info.hash)) {
+            logger.add("warn", `Sign request automatically denied (same data denied in the last ${deniedHashTimeout}s). ${requestSummary(info)}`);
             this.deny(client_id);
             return false;
         }
@@ -112,12 +121,7 @@ const pendingRequests = new (function () {
 
     this.denyManual = function (client_id) {
         if (conns.hasOwnProperty(client_id)) {
-            const conninfo = conns[client_id];
-            if (conninfo.info.username) {
-                logger.add("warn", `Sign request manually denied. type: ssh (${conninfo.info.pkalg}), username: ${conninfo.info.username}${requestDetails(conninfo.info)}`);
-            }  else {
-                logger.add("warn", `Sign request manually denied. type: non-ssh`);
-            }
+            logger.add("warn", `Sign request manually denied. ${requestSummary(conns[client_id].info)}`);
         }
         return this.deny(client_id);
     }
@@ -146,12 +150,7 @@ const pendingRequests = new (function () {
 
     this.acceptManual = function (client_id) {
         if (conns.hasOwnProperty(client_id)) {
-            const conninfo = conns[client_id];
-            if (conninfo.info.username) {
-                logger.add("info", `Sign request manually approved. type: ssh (${conninfo.info.pkalg}), username: ${conninfo.info.username}${requestDetails(conninfo.info)}`);
-            }  else {
-                logger.add("info", `Sign request manually approved. type: non-ssh`);
-            }
+            logger.add("info", `Sign request manually approved. ${requestSummary(conns[client_id].info)}`);
         }
         SSHStats.add_decision("approved_manually");
         const AutoApprove_seconds = UserSettings.get("controls.autoapprove_seconds", 0);

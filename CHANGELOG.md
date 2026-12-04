@@ -9,6 +9,15 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Added
+
+- Automatic decisions are logged like manual ones, with the reason: bypass
+  mode, a temporary bypass, the auto-approve window after a manual approval, or
+  the same data approved (15 s) or denied (5 s) moments before. They used to
+  leave no log line, only a count on the stats page.
+
 ## [1.0.9] - 2026-12-04
 
 ### Added

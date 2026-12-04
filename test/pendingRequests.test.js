@@ -303,6 +303,51 @@ describe('approval log lines', () => {
         assert.equal(line.split('SHA256:').length, 2);
     });
 
+    it('logs a bypass approval with its reason', () => {
+        SSHModes.setManualMode('bypass');
+        const lines = linesOf(() => pending.add(fakeClient(), sshInfo({ host_log: 'db01 (SHA256:abc)' })));
+        assert.deepEqual(lines, ['Sign request automatically approved (bypass mode). type: ssh (rsa-sha2-512), username: root, host: db01 (SHA256:abc)']);
+    });
+
+    it('tells a temporary bypass apart', () => {
+        SSHModes.setTempBypass(60);
+        const lines = linesOf(() => pending.add(fakeClient(), { hash: uniqueHash() }));
+        assert.deepEqual(lines, ['Sign request automatically approved (temporary bypass). type: non-ssh']);
+        SSHModes.setManualMode(false);
+    });
+
+    it('logs approvals made during the auto-approve window', () => {
+        UserSettings.set('controls.autoapprove_seconds', 30);
+        const first = fakeClient();
+        pending.add(first, sshInfo({}));
+        linesOf(() => pending.acceptManual(first.getClientId()));
+        const lines = linesOf(() => pending.add(fakeClient(), sshInfo({ username: 'deploy' })));
+        assert.deepEqual(lines, ['Sign request automatically approved (auto-approve after a manual approval). type: ssh (rsa-sha2-512), username: deploy']);
+        mock.timers.tick(30000);
+    });
+
+    it('logs a repeat of data that was just approved', () => {
+        const hash = uniqueHash();
+        const first = fakeClient();
+        pending.add(first, sshInfo({ hash }));
+        pending.accept(first.getClientId());
+        const lines = linesOf(() => pending.add(fakeClient(), sshInfo({ hash })));
+        assert.deepEqual(lines, ['Sign request automatically approved (same data approved in the last 15s). type: ssh (rsa-sha2-512), username: root']);
+    });
+
+    it('logs a repeat of data that was just denied', () => {
+        const hash = uniqueHash();
+        const first = fakeClient();
+        pending.add(first, sshInfo({ hash }));
+        pending.deny(first.getClientId());
+        const lines = linesOf(() => pending.add(fakeClient(), sshInfo({ hash })));
+        assert.deepEqual(lines, ['Sign request automatically denied (same data denied in the last 5s). type: ssh (rsa-sha2-512), username: root']);
+    });
+
+    it('logs nothing for a request that waits for a decision', () => {
+        assert.deepEqual(linesOf(() => pending.add(fakeClient(), sshInfo({}))), []);
+    });
+
     it('leaves host and version out when they are unknown', () => {
         const client = fakeClient();
         pending.add(client, sshInfo({}));
