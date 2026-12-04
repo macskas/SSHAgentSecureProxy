@@ -110,8 +110,13 @@ const screenshot = (name) => {
 
     await main.evaluate(`${appModule('globalEvents')}.emit('tray.bypassPrompt'), true`);
     const prompt = await devtools(cdpPort, (t) => t.type === 'page' && t.url.includes('bypass-prompt.html'));
-    await sleep(1000);
-    const promptState = await windowOf('bypass-prompt.html');
+    let promptState;
+    try {
+        await waitFor(() => prompt.evaluate("Boolean(document.getElementById('seconds'))"), 15000);
+        promptState = await waitFor(async () => { const w = await windowOf('bypass-prompt.html'); return w && w.visible ? w : null; }, 15000);
+    } catch (e) {
+        promptState = await windowOf('bypass-prompt.html');
+    }
     check('custom bypass window opens', promptState && promptState.visible, JSON.stringify(promptState));
     note(`custom bypass window focused: ${promptState ? promptState.focused : 'no window'}`);
     await prompt.evaluate("document.getElementById('seconds').value = '30', true");
