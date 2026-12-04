@@ -51,7 +51,7 @@ describe('a new sign request', () => {
 
         assert.equal(pending.getRequestCount(), 1);
         assert.equal(client.continue.mock.callCount(), 0);
-        assert.deepEqual(events['pendingRequests.new'], [[client.getClientId(), info]]);
+        assert.deepEqual(events['pendingRequests.new'], [[client.getClientId(), info, pending.getPendingRequests()[0].request_id]]);
         assert.deepEqual(events['pendingRequests.changed'], [[1]]);
         assert.equal(pending.getPendingRequests()[0].client_id, client.getClientId());
     });
@@ -353,5 +353,42 @@ describe('approval log lines', () => {
         pending.add(client, sshInfo({}));
         const [line] = linesOf(() => pending.acceptManual(client.getClientId()));
         assert.equal(line, 'Sign request manually approved. type: ssh (rsa-sha2-512), username: root');
+    });
+});
+
+describe('request ids', () => {
+    it('give every sign request its own increasing id, also on the same connection', () => {
+        const client = fakeClient();
+        const seen = recordEvents('pendingRequests.new');
+        pending.add(client, { hash: uniqueHash(), username: 'u' });
+        const first = pending.getPendingRequests()[0].request_id;
+        pending.add(client, { hash: uniqueHash(), username: 'u' });
+        const second = pending.getPendingRequests()[0].request_id;
+        seen.stop();
+        assert.ok(second > first);
+        assert.deepEqual(seen['pendingRequests.new'].map((e) => e[2]), [first, second]);
+        assert.equal(pending.isPending(client.getClientId(), first), false);
+        assert.equal(pending.isPending(client.getClientId(), second), true);
+        assert.equal(pending.isPending(client.getClientId()), true);
+    });
+
+    it('make a manual decision about a replaced request do nothing', () => {
+        const client = fakeClient();
+        pending.add(client, { hash: uniqueHash(), username: 'u' });
+        const old = pending.getPendingRequests()[0].request_id;
+        pending.add(client, { hash: uniqueHash(), username: 'u' });
+        assert.equal(pending.acceptManual(client.getClientId(), old), false);
+        assert.equal(pending.denyManual(client.getClientId(), old), false);
+        assert.equal(client.continue.mock.callCount(), 0);
+        assert.equal(client.continueDeny.mock.callCount(), 0);
+        assert.equal(pending.getRequestCount(), 1);
+    });
+
+    it('do not arm auto-approve for a request that is gone', () => {
+        UserSettings.set('controls.autoapprove_seconds', 30);
+        const events = recordEvents('pendingRequests.autoapprove.enabled');
+        assert.equal(pending.acceptManual('no-such-client'), false);
+        events.stop();
+        assert.equal(events['pendingRequests.autoapprove.enabled'].length, 0);
     });
 });

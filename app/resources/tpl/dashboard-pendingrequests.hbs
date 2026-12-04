@@ -27,8 +27,8 @@
             <td>{{ this.key_comment }}</td>
             <td>{{ this.remote_username }}</td>
             <td title="{{ this.remote_host_detail }}">{{ this.remote_host }}</td>
-            <td><button class="btn btn-sm btn-block btn-success btn-pendingrequests-accept" data-client-id="{{ this.client_id }}">accept</button></td>
-            <td><button class="btn btn-sm btn-block btn-danger btn-pendingrequests-deny" data-client-id="{{ this.client_id }}">deny</button></td>
+            <td><button class="btn btn-sm btn-block btn-success btn-pendingrequests-accept" data-client-id="{{ this.client_id }}" data-request-id="{{ this.request_id }}">accept</button></td>
+            <td><button class="btn btn-sm btn-block btn-danger btn-pendingrequests-deny" data-client-id="{{ this.client_id }}" data-request-id="{{ this.request_id }}">deny</button></td>
         </tr>
         {{/each}}
         </tbody>

@@ -7,14 +7,14 @@ const notificationActions = function (count) {
     ];
 }
 
-const runNotificationAction = function (action, clientIds, pending) {
-    const open = clientIds.filter((id) => pending.isPending(id));
+const runNotificationAction = function (action, refs, pending) {
+    const open = refs.filter((r) => pending.isPending(r.client_id, r.request_id));
     switch (action) {
         case "approve":
-            open.forEach((id) => pending.acceptManual(id));
+            open.forEach((r) => pending.acceptManual(r.client_id, r.request_id));
             return open.length;
         case "deny":
-            open.forEach((id) => pending.denyManual(id));
+            open.forEach((r) => pending.denyManual(r.client_id, r.request_id));
             return open.length;
         case "approve_all": {
             const count = pending.getRequestCount();

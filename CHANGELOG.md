@@ -26,6 +26,29 @@ time.
 - "tmp: bypass (custom…)" in the tray menu opens a small window that takes any
   bypass length from 1 to 86400 seconds; the choice is logged.
 
+### Fixed
+
+- A button could decide a different request than the one it showed: request
+  ids were per connection, and ssh retrying with its next key on the same
+  connection replaced the pending entry under the same id. Every sign request
+  now gets its own id, and the notification buttons, the tray menu and the
+  dashboard decide only the exact request they were built for. A manual
+  decision about a request that is gone no longer counts in the stats or opens
+  the auto-approve window. A merged popup leaves out requests that were
+  decided while it was waiting.
+- The username, the service name and the signature algorithm come straight
+  from the sign request and were shown as they came, so a crafted username
+  like `deploy, host: prod.example` read like a verified server name, and a
+  newline could push fields out of view. Control and direction characters are
+  removed, values are cut at 64 characters, and anything beyond plain
+  `[A-Za-z0-9._@+-]` is shown quoted, in the popup, the log and the dashboard.
+- macOS: the tray `show` item called `restore()`, which only un-minimizes, so a
+  closed (hidden) window could not be brought back. `show` and a second launch
+  now show and focus the window, and clicking the dock icon does too.
+- macOS: unsigned builds cannot post notifications, and the failure was
+  silent. The first failure is logged and the window opens for each new sign
+  request instead.
+
 ### Changed
 
 - The tray menu is rebuilt at most every 400 ms while the pending requests

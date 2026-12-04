@@ -23,6 +23,7 @@ const PortalShortcuts = require('./hotkeys/PortalShortcuts');
 const { ensureDesktopEntry } = require('./ui/desktopEntry');
 const { notificationActions, runNotificationAction } = require('./ui/notificationActions');
 const { openBypassPrompt } = require('./ui/BypassPrompt');
+const { displayField } = require('./ui/displayField');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -110,13 +111,13 @@ ipcMain.on("pendingRequests.request", function (event, arg) {
     event.reply("pendingRequests.response", pendingRequests.getPendingRequests());
 });
 
-ipcMain.on("pendingRequests.accept", function (event, client_id) {
-    pendingRequests.acceptManual(client_id);
+ipcMain.on("pendingRequests.accept", function (event, client_id, request_id) {
+    pendingRequests.acceptManual(client_id, request_id);
     event.reply("pendingRequests.response", pendingRequests.getPendingRequests());
 });
 
-ipcMain.on("pendingRequests.deny", function (event, client_id) {
-    pendingRequests.denyManual(client_id);
+ipcMain.on("pendingRequests.deny", function (event, client_id, request_id) {
+    pendingRequests.denyManual(client_id, request_id);
     event.reply("pendingRequests.response", pendingRequests.getPendingRequests());
 });
 
@@ -379,11 +380,20 @@ app.whenReady().then(() => {
     app.on("before-quit", function () {
         isAppQuitting = true;
     });
-    app.on('second-instance', (event, commandLine, workingDirectory) => {
-        if (mainWindow.isMinimized())
-            mainWindow.restore()
+    const showMainWindow = function () {
+        if (!mainWindow) {
+            return;
+        }
+        if (mainWindow.isMinimized()) {
+            mainWindow.restore();
+        }
+        mainWindow.show();
         mainWindow.focus();
-    });
+    }
+
+    app.on('second-instance', showMainWindow);
+    app.on('activate', showMainWindow);
+    myTray.setShowWindow(showMainWindow);
 
     const NOTIFICATION_BATCH_MAX_MS = 2000;
     let notification_batch = [];
@@ -393,17 +403,17 @@ app.whenReady().then(() => {
     const flushNotificationBatch = function () {
         notification_batch_timer = false;
         notification_batch_started = 0;
-        const batch = notification_batch;
+        const batch = notification_batch.filter((b) => pendingRequests.isPending(b.ref.client_id, b.ref.request_id));
         notification_batch = [];
         if (!batch.length) {
             return false;
         }
-        const requestIds = batch.map((b) => b.client_id);
-        const options = { requestIds: requestIds };
+        const refs = batch.map((b) => b.ref);
+        const options = { requests: refs };
         if (UserSettings.get("notification.actions", 1)) {
-            options.actions = notificationActions(requestIds.length);
+            options.actions = notificationActions(refs.length);
             options.onAction = function (action) {
-                const count = runNotificationAction(action, requestIds, pendingRequests);
+                const count = runNotificationAction(action, refs, pendingRequests);
                 myLogger.add("debug", `notification button "${action}" decided ${count} sign request(s)`);
             };
         }
@@ -417,8 +427,8 @@ app.whenReady().then(() => {
         return true;
     }
 
-    const queueNotification = function (client_id, title, message) {
-        notification_batch.push({ client_id: client_id, title: title, message: message });
+    const queueNotification = function (ref, title, message) {
+        notification_batch.push({ ref: ref, title: title, message: message });
         const coalesce_ms = parseInt(UserSettings.get("notification.coalesce_ms", 0));
         if (isNaN(coalesce_ms) || coalesce_ms <= 0) {
             flushNotificationBatch();
@@ -440,7 +450,7 @@ app.whenReady().then(() => {
         return true;
     }
 
-    globalEvents.on("pendingRequests.new", function (connection_id, info) {
+    globalEvents.on("pendingRequests.new", function (connection_id, info, request_id) {
         app.emit("register-shortcuts");
         let NOTIFICATION_TITLE;
         let NOTIFICATION_MESSAGE;
@@ -452,21 +462,21 @@ app.whenReady().then(() => {
         }
 
         if (info.username) {
-            NOTIFICATION_TITLE = `SSHAgent sign-request (${info.service})`;
+            NOTIFICATION_TITLE = `SSHAgent sign-request (${displayField(info.service)})`;
             const host = info.host_label ? `, host: ${info.host_label}` : "";
-            NOTIFICATION_MESSAGE = `user: ${info.username}${host}, alg: ${info.pkalg}, key: ${keyName}`;
+            NOTIFICATION_MESSAGE = `user: ${displayField(info.username)}${host}, alg: ${displayField(info.pkalg)}, key: ${keyName}`;
         } else {
             NOTIFICATION_TITLE = "SSHAgent sign-request (non-ssh)";
             NOTIFICATION_MESSAGE = `key: ${keyName}`;
         }
-        queueNotification(connection_id, NOTIFICATION_TITLE, NOTIFICATION_MESSAGE);
+        queueNotification({ client_id: connection_id, request_id: request_id }, NOTIFICATION_TITLE, NOTIFICATION_MESSAGE);
     });
 
     globalEvents.on("pendingRequests.changed", function (count) {
-        myTray.setPendingRequests(pendingRequests.getPendingRequests().map((req) => req.client_id));
+        myTray.setPendingRequests(pendingRequests.getPendingRequests().map((req) => ({ client_id: req.client_id, request_id: req.request_id })));
         myTray.setPendingCount(count);
         app.setBadgeCount(count);
-        myNotification.closeResolved((id) => pendingRequests.isPending(id));
+        myNotification.closeResolved((ref) => pendingRequests.isPending(ref.client_id, ref.request_id));
         remote_send("pendingRequests.response", pendingRequests.getPendingRequests());
     });
 
@@ -510,10 +520,16 @@ app.whenReady().then(() => {
         remote_send("stats.update", SSHStats.getAll());
     });
 
-    globalEvents.on("notification.click", function () {
-        if (mainWindow) {
-            mainWindow.show();
+    globalEvents.on("notification.click", showMainWindow);
+
+    let notification_failure_logged = false;
+    globalEvents.on("notification.failed", function (error) {
+        if (!notification_failure_logged) {
+            notification_failure_logged = true;
+            const hint = process.platform === "darwin" ? " (macOS shows notifications only for signed builds)" : "";
+            myLogger.add("warn", `cannot show notifications: ${error}${hint}; the window opens for new sign requests instead`);
         }
+        showMainWindow();
     });
 
     globalEvents.on("notification.play.newMessage", function () {

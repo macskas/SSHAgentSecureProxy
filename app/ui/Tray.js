@@ -10,6 +10,7 @@ const myTray = new (function () {
     const self = this;
     let tray = null;
     let mainWindow = null;
+    let showWindow = null;
     let sshlock_mode = "default";
     let autoapprove_active = false;
     let pending_count = 0;
@@ -97,7 +98,7 @@ const myTray = new (function () {
             tray_mode = wanted_mode;
         }
         tray.setToolTip(pending_count > 0 ? `pending sign-requests: ${pending_count}` : "SSH agent ui");
-        const pending_key = pending_requests.join(",");
+        const pending_key = pending_requests.map((r) => `${r.client_id}:${r.request_id}`).join(",");
         if (menu_pending_key === null) {
             menu_pending_key = pending_key;
             menuRebuild.flush();
@@ -149,7 +150,9 @@ const myTray = new (function () {
         menuItems.push({
             label: 'show',
             click: () => {
-                mainWindow.restore()
+                if (showWindow) {
+                    showWindow();
+                }
             }
         });
         menuItems.push({
@@ -238,6 +241,11 @@ const myTray = new (function () {
         });
     }
 
+
+    this.setShowWindow = function (fn) {
+        showWindow = fn;
+        return this;
+    }
 
     this.setMainWindow = function (mw) {
         mainWindow = mw;

@@ -129,8 +129,12 @@ templates["dashboard-pendingrequests.hbs"] = template({"0":function(container,de
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"remote_host") : depth0), depth0))
     + "</td>\n            <td><button class=\"btn btn-sm btn-block btn-success btn-pendingrequests-accept\" data-client-id=\""
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"client_id") : depth0), depth0))
+    + "\" data-request-id=\""
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"request_id") : depth0), depth0))
     + "\">accept</button></td>\n            <td><button class=\"btn btn-sm btn-block btn-danger btn-pendingrequests-deny\" data-client-id=\""
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"client_id") : depth0), depth0))
+    + "\" data-request-id=\""
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"request_id") : depth0), depth0))
     + "\">deny</button></td>\n        </tr>\n";
 },"1":function(container,depth0,helpers,partials,data) {
     return "    <p>\n        <button class=\"btn btn-sm btn-success btn-pendingrequests-acceptall\">accept all</button>\n        <button class=\"btn btn-sm btn-danger btn-pendingrequests-denyall\">deny all</button>\n    </p>\n";

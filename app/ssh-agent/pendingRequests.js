@@ -5,6 +5,7 @@ const SSHModes = require('../ui/SSHModesLockAndBypass');
 const globalEvents = require('../globalEvents');
 const logger = require("../logger");
 const SSHStats = require('./SSHStats');
+const { displayField } = require('../ui/displayField');
 
 const requestSummary = function (info) {
     if (!info.username) {
@@ -12,7 +13,7 @@ const requestSummary = function (info) {
     }
     const host = info.host_log ? `, host: ${info.host_log}` : "";
     const version = info.ssh_version ? `, ${info.ssh_version}` : "";
-    return `type: ssh (${info.pkalg}), username: ${info.username}${host}${version}`;
+    return `type: ssh (${displayField(info.pkalg)}), username: ${displayField(info.username)}${host}${version}`;
 }
 
 const bypassReason = function () {
@@ -23,6 +24,7 @@ const pendingRequests = new (function () {
     const self = this;
     let conns = {};
     let last_request;
+    let next_request_id = 0;
     let accepted_hash = {};
     let denied_hash = {};
     let acceptedHashTimeout = 15;
@@ -52,7 +54,8 @@ const pendingRequests = new (function () {
         if (conns.hasOwnProperty(client_id)) {
             delete conns[client_id];
         }
-        conns[client_id] = { client: clientConnection, info: info, created_at: now };
+        const request_id = ++next_request_id;
+        conns[client_id] = { client: clientConnection, info: info, created_at: now, request_id: request_id };
         last_request = client_id;
 
         const approveAutomatically = (reason) => {
@@ -81,7 +84,7 @@ const pendingRequests = new (function () {
         }
 
         emitChanged();
-        globalEvents.emit("pendingRequests.new", client_id, info);
+        globalEvents.emit("pendingRequests.new", client_id, info, request_id);
         return true;
     }
 
@@ -119,10 +122,11 @@ const pendingRequests = new (function () {
         return true;
     }
 
-    this.denyManual = function (client_id) {
-        if (conns.hasOwnProperty(client_id)) {
-            logger.add("warn", `Sign request manually denied. ${requestSummary(conns[client_id].info)}`);
+    this.denyManual = function (client_id, request_id) {
+        if (!this.isPending(client_id, request_id)) {
+            return false;
         }
+        logger.add("warn", `Sign request manually denied. ${requestSummary(conns[client_id].info)}`);
         return this.deny(client_id);
     }
 
@@ -148,11 +152,12 @@ const pendingRequests = new (function () {
         return true;
     }
 
-    this.acceptManual = function (client_id) {
-        if (conns.hasOwnProperty(client_id)) {
-            logger.add("info", `Sign request manually approved. ${requestSummary(conns[client_id].info)}`);
+    this.acceptManual = function (client_id, request_id) {
+        if (!this.isPending(client_id, request_id)) {
+            return false;
         }
-        SSHStats.add_decision("approved_manually", conns.hasOwnProperty(client_id) ? conns[client_id].info : null);
+        logger.add("info", `Sign request manually approved. ${requestSummary(conns[client_id].info)}`);
+        SSHStats.add_decision("approved_manually", conns[client_id].info);
         const AutoApprove_seconds = UserSettings.get("controls.autoapprove_seconds", 0);
         if (AutoApprove_seconds > 0) {
             globalEvents.emit("pendingRequests.autoapprove.enabled");
@@ -230,8 +235,11 @@ const pendingRequests = new (function () {
         return false;
     }
 
-    this.isPending = function (client_id) {
-        return conns.hasOwnProperty(client_id);
+    this.isPending = function (client_id, request_id) {
+        if (!conns.hasOwnProperty(client_id)) {
+            return false;
+        }
+        return request_id === undefined || request_id === null || conns[client_id].request_id === request_id;
     }
 
     this.getRequestCount = function () {
@@ -243,6 +251,7 @@ const pendingRequests = new (function () {
         for (let cid in conns) {
             preq.push({
                 client_id: cid,
+                request_id: conns[cid].request_id,
                 info: conns[cid].info,
                 created_at: strftime("%Y-%m-%d %H:%M:%S", conns[cid].created_at),
                 created_at_ts: conns[cid].created_at.getTime()/1000,

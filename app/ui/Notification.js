@@ -9,7 +9,7 @@ const myNotification = new (function () {
 
     this.closeResolved = function (isPending) {
         open_notifications = open_notifications.filter(function (entry) {
-            if (entry.requestIds.some(isPending)) {
+            if (entry.requests.some(isPending)) {
                 return true;
             }
             entry.notification.close();
@@ -72,11 +72,14 @@ const myNotification = new (function () {
                     options.onAction(actions[index].id);
                 }
             });
-            const entry = { notification: single_notification, requestIds: options.requestIds || [] };
+            single_notification.on("failed", function (event, error) {
+                globalEvents.emit("notification.failed", error);
+            });
+            const entry = { notification: single_notification, requests: options.requests || [] };
             single_notification.on("close", function () {
                 open_notifications = open_notifications.filter((e) => e !== entry);
             });
-            if (entry.requestIds.length) {
+            if (entry.requests.length) {
                 open_notifications.push(entry);
             }
             single_notification.show();

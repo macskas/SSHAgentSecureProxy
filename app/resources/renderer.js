@@ -9,6 +9,7 @@ require('./tpl/compiled.js');
 
 const { ipcRenderer } = require('electron');
 const { formatLogMessage } = require('../ui/logFormat.js');
+const { displayField } = require('../ui/displayField.js');
 
 const myView = new (function () {
     const self = this;
@@ -91,9 +92,10 @@ const myView = new (function () {
 
             pending_requests.push({
                 client_id: preqs[i].client_id,
+                request_id: preqs[i].request_id,
                 created_at: preqs[i].created_at,
                 key_fingerprint: lKeyFingerprint,
-                remote_username: (lUserName ? lUserName : "-"),
+                remote_username: (lUserName ? displayField(lUserName) : "-"),
                 remote_host: preqs[i].info.host_label || "-",
                 remote_host_detail: preqs[i].info.host_detail || "",
                 key_comment: (public_keys_map.hasOwnProperty(lKeyFingerprint) ? public_keys_map[lKeyFingerprint] : "-")
@@ -356,13 +358,13 @@ const myView = new (function () {
             e.preventDefault();
             const jtarget = $(e.currentTarget);
             const client_id = jtarget.attr("data-client-id");
-            ipcRenderer.send("pendingRequests.accept", client_id);
+            ipcRenderer.send("pendingRequests.accept", client_id, Number(jtarget.attr("data-request-id")));
         },
         pendingRequestDenyClicked: function (e) {
             e.preventDefault();
             const jtarget = $(e.currentTarget);
             const client_id = jtarget.attr("data-client-id");
-            ipcRenderer.send("pendingRequests.deny", client_id);
+            ipcRenderer.send("pendingRequests.deny", client_id, Number(jtarget.attr("data-request-id")));
         },
         pendingRequestAcceptAllClicked: function (e) {
             e.preventDefault();

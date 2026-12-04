@@ -1,8 +1,8 @@
-const trayPendingItems = function (requestIds, decide) {
-    if (!requestIds.length) {
+const trayPendingItems = function (requests, decide) {
+    if (!requests.length) {
         return [];
     }
-    const ids = requestIds.slice();
+    const ids = requests.slice();
     return [
         { enabled: false, label: `pending sign-requests: ${ids.length}` },
         { label: `approve all (${ids.length})`, click: () => decide("approve", ids) },

@@ -8,11 +8,13 @@ const UserSettings = require('../app/settings/usersettings');
 const { notificationActions, runNotificationAction } = require('../app/ui/notificationActions');
 
 let nextId = 0;
-const request = () => {
+const request = (client) => {
     const id = `notif-client-${++nextId}`;
-    const client = { getClientId: () => id, continue: mock.fn(), continueDeny: mock.fn() };
-    pending.add(client, { hash: `notif-hash-${nextId}`, username: 'root' });
-    return client;
+    const c = client || { getClientId: () => id, continue: mock.fn(), continueDeny: mock.fn() };
+    pending.add(c, { hash: `notif-hash-${nextId}`, username: 'root' });
+    const entry = pending.getPendingRequests().find((r) => r.client_id === c.getClientId());
+    c.ref = { client_id: c.getClientId(), request_id: entry.request_id };
+    return c;
 };
 
 before(() => wire.silenceConsole());
@@ -40,7 +42,7 @@ describe('notification buttons', () => {
     it('approve only the requests of their own notification', () => {
         const mine = request();
         const other = request();
-        runNotificationAction('approve', [mine.getClientId()], pending);
+        runNotificationAction('approve', [mine.ref], pending);
         assert.equal(mine.continue.mock.callCount(), 1);
         assert.equal(other.continue.mock.callCount(), 0);
         assert.equal(pending.getRequestCount(), 1);
@@ -49,7 +51,7 @@ describe('notification buttons', () => {
     it('approve everything pending with approve all', () => {
         const mine = request();
         const other = request();
-        runNotificationAction('approve_all', [mine.getClientId()], pending);
+        runNotificationAction('approve_all', [mine.ref], pending);
         assert.equal(mine.continue.mock.callCount(), 1);
         assert.equal(other.continue.mock.callCount(), 1);
         assert.equal(pending.getRequestCount(), 0);
@@ -59,7 +61,7 @@ describe('notification buttons', () => {
         const a = request();
         const b = request();
         const other = request();
-        runNotificationAction('deny', [a.getClientId(), b.getClientId()], pending);
+        runNotificationAction('deny', [a.ref, b.ref], pending);
         assert.equal(a.continueDeny.mock.callCount(), 1);
         assert.equal(b.continueDeny.mock.callCount(), 1);
         assert.equal(other.continueDeny.mock.callCount(), 0);
@@ -70,16 +72,27 @@ describe('notification buttons', () => {
         const done = request();
         pending.acceptManual(done.getClientId());
         const summary = require('../app/ssh-agent/SSHStats').getSummary().approved_manually;
-        assert.equal(runNotificationAction('approve', [done.getClientId()], pending), 0);
-        assert.equal(runNotificationAction('deny', [done.getClientId()], pending), 0);
+        assert.equal(runNotificationAction('approve', [done.ref], pending), 0);
+        assert.equal(runNotificationAction('deny', [done.ref], pending), 0);
         assert.equal(done.continue.mock.callCount(), 1);
         assert.equal(done.continueDeny.mock.callCount(), 0);
         assert.equal(require('../app/ssh-agent/SSHStats').getSummary().approved_manually, summary);
     });
 
+    it('leave alone a request that replaced the one they were made for', () => {
+        const conn = request();
+        const oldRef = conn.ref;
+        request(conn);
+        assert.equal(runNotificationAction('approve', [oldRef], pending), 0);
+        assert.equal(runNotificationAction('deny', [oldRef], pending), 0);
+        assert.equal(conn.continue.mock.callCount(), 0);
+        assert.equal(conn.continueDeny.mock.callCount(), 0);
+        assert.equal(pending.getRequestCount(), 1);
+    });
+
     it('ignore unknown actions', () => {
         const mine = request();
-        assert.equal(runNotificationAction('launch', [mine.getClientId()], pending), 0);
+        assert.equal(runNotificationAction('launch', [mine.ref], pending), 0);
         assert.equal(pending.getRequestCount(), 1);
     });
 });
