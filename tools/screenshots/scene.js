@@ -269,10 +269,21 @@ const desktopScene = async ({ main, proxySock, holdTwo }) => {
     const key = shell('Object.keys(Main.panel.statusArea).find(k => k.startsWith("appindicator")) || ""')
         .replace(/^\(true, '(.*)'\)$/, '$1');
     if (JSON.parse(key || '""')) {
-        shell(`Main.panel.statusArea[${key}].menu.open()`);
+        const menu = `Main.panel.statusArea[${key}].menu`;
+        const menuArea = (name) => {
+            const box = shell(`const [x, y] = ${menu}.actor.get_transformed_position(); const [w, h] = ${menu}.actor.get_transformed_size(); [x, y, w, h].map(Math.round).join(",")`)
+                .replace(/^\(true, '"?([0-9,]+)"?'\)$/, '$1').split(',').map(Number);
+            const left = Math.max(0, box[0] - 40);
+            screenshot('ScreenshotArea', String(left), '0', String(1600 - left), String(box[1] + box[3] + 12), 'false', path.join(OUT, `${name}${SUFFIX}.png`));
+        };
+        shell(`${menu}.open()`);
         await sleep(1200);
         full('gnome-tray');
-        shell(`Main.panel.statusArea[${key}].menu.close()`);
+        menuArea('tray-menu-open');
+        shell(`${menu}._getMenuItems().find(i => i.menu && i.menu !== ${menu}).setSubmenuShown(true)`);
+        await sleep(800);
+        menuArea('tray-menu-request');
+        shell(`${menu}.close()`);
     }
 
     shell('Main.messageTray.getSources().forEach(s => s.destroy())');
