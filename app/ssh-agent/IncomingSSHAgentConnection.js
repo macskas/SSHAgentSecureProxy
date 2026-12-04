@@ -7,6 +7,21 @@ const pending_requests = require('./pendingRequests');
 const connections = require('./connections');
 const SSHModes = require('../ui/SSHModesLockAndBypass');
 const SSHStats = require('./SSHStats');
+const { describeHost, hostLabel, hostDetail } = require('./hostIdentity');
+const { createKnownHosts } = require('./knownHosts');
+
+let knownHosts = null;
+const lookupHostNames = function (hostKey) {
+    if (!knownHosts) {
+        knownHosts = createKnownHosts();
+    }
+    try {
+        return knownHosts.lookup(hostKey);
+    } catch (e) {
+        logger.add("warn", `known_hosts lookup failed (${e.message})`);
+        return [];
+    }
+}
 
 const IncomingSSHAgentConnection = function (client, remote_socket_path) {
     const client_id = crypto.randomBytes(16).toString("hex");
@@ -19,6 +34,8 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
     let output_buffer = [];
     let last_message_type_input = 0;
     let awaiting_response = false;
+    const session_binds = [];
+    let pending_bind = null;
 
     this.getClientId = function () {
         return client_id;
@@ -91,6 +108,10 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
             else if (last_message_type_input === sshvars.SSH2_AGENTC_REMOVE_ALL_IDENTITIES && local_message_type === sshvars.SSH_AGENT_SUCCESS) {
                 logger.add("info", "ALL ssh keys removed.");
             }
+            else if (last_message_type_input === sshvars.SSH_AGENTC_EXTENSION && local_message_type === sshvars.SSH_AGENT_SUCCESS && pending_bind) {
+                session_binds.push(pending_bind);
+            }
+            pending_bind = null;
 
             awaiting_response = false;
             client.write(SSHBufferProxyResponse.getMessage());
@@ -159,6 +180,7 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
         SSHBufferInput.on("ready", function () {
             //proxy_client.write(SSHBufferInput.getMessage());
             last_message_type_input = SSHBufferInput.getMessageType();
+            pending_bind = last_message_type_input === sshvars.SSH_AGENTC_EXTENSION ? SSHBufferInput.getExtraInfo() || null : null;
             SSHStats.add_ssh_event(SSHBufferInput.getMessageType());
             if (SSHModes.isBlocked()) {
                 const message_type_string = SSHBufferInput.getMessageTypeString();
@@ -173,7 +195,11 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
 
             if (SSHBufferInput.getMessageType() === sshvars.SSH2_AGENTC_SIGN_REQUEST) {
                 self.pause();
-                pending_requests.add(self, SSHBufferInput.getExtraInfo());
+                const info = SSHBufferInput.getExtraInfo();
+                info.host = describeHost({ sessionId: info.session_id, hostKey: info.host_key }, session_binds, lookupHostNames);
+                info.host_label = hostLabel(info.host);
+                info.host_detail = hostDetail(info.host);
+                pending_requests.add(self, info);
                 return false;
                 // pending_requests.add(self)
                 //return false;
@@ -220,6 +246,10 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
     }
 
     this.init();
+}
+
+IncomingSSHAgentConnection.useKnownHosts = function (instance) {
+    knownHosts = instance;
 }
 
 module.exports = IncomingSSHAgentConnection;

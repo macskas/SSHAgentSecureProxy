@@ -404,7 +404,8 @@ app.whenReady().then(() => {
 
         if (info.username) {
             NOTIFICATION_TITLE = `SSHAgent sign-request (${info.service})`;
-            NOTIFICATION_MESSAGE = `user: ${info.username}, alg: ${info.pkalg}, key: ${keyName}`;
+            const host = info.host_label ? `, host: ${info.host_label}` : "";
+            NOTIFICATION_MESSAGE = `user: ${info.username}${host}, alg: ${info.pkalg}, key: ${keyName}`;
         } else {
             NOTIFICATION_TITLE = "SSHAgent sign-request (non-ssh)";
             NOTIFICATION_MESSAGE = `key: ${keyName}`;

@@ -2,9 +2,10 @@
         <caption style="caption-side: top;">pending requests: {{ pending_requests.length }}</caption>
         <colgroup>
             <col width="14%">
-            <col width="22%">
+            <col width="20%">
             <col>
             <col width="10%">
+            <col width="18%">
             <col width="5%">
             <col width="5%">
         </colgroup>
@@ -14,6 +15,7 @@
             <th>key&nbsp;fingerprint</th>
             <th>key&nbsp;name</th>
             <th>remote&nbsp;username</th>
+            <th>remote&nbsp;host</th>
             <th colspan="2">action</th>
         </tr>
         </thead>
@@ -24,6 +26,7 @@
             <td>{{ this.key_fingerprint }}</td>
             <td>{{ this.key_comment }}</td>
             <td>{{ this.remote_username }}</td>
+            <td title="{{ this.remote_host_detail }}">{{ this.remote_host }}</td>
             <td><button class="btn btn-sm btn-block btn-success btn-pendingrequests-accept" data-client-id="{{ this.client_id }}">accept</button></td>
             <td><button class="btn btn-sm btn-block btn-danger btn-pendingrequests-deny" data-client-id="{{ this.client_id }}">deny</button></td>
         </tr>

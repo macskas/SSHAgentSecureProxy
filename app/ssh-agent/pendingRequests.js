@@ -6,6 +6,13 @@ const globalEvents = require('../globalEvents');
 const logger = require("../logger");
 const SSHStats = require('./SSHStats');
 
+const hostSuffix = function (info) {
+    if (!info.host_label) {
+        return "";
+    }
+    return info.host.fingerprint ? `, host: ${info.host_label} (${info.host.fingerprint})` : `, host: ${info.host_label}`;
+}
+
 const pendingRequests = new (function () {
     const self = this;
     let conns = {};
@@ -108,7 +115,7 @@ const pendingRequests = new (function () {
         if (conns.hasOwnProperty(client_id)) {
             const conninfo = conns[client_id];
             if (conninfo.info.username) {
-                logger.add("warn", `Sign request manually denied. type: ssh (${conninfo.info.pkalg}), username: ${conninfo.info.username}`);
+                logger.add("warn", `Sign request manually denied. type: ssh (${conninfo.info.pkalg}), username: ${conninfo.info.username}${hostSuffix(conninfo.info)}`);
             }  else {
                 logger.add("warn", `Sign request manually denied. type: non-ssh`);
             }
@@ -142,7 +149,7 @@ const pendingRequests = new (function () {
         if (conns.hasOwnProperty(client_id)) {
             const conninfo = conns[client_id];
             if (conninfo.info.username) {
-                logger.add("info", `Sign request manually approved. type: ssh (${conninfo.info.pkalg}), username: ${conninfo.info.username}`);
+                logger.add("info", `Sign request manually approved. type: ssh (${conninfo.info.pkalg}), username: ${conninfo.info.username}${hostSuffix(conninfo.info)}`);
             }  else {
                 logger.add("info", `Sign request manually approved. type: non-ssh`);
             }

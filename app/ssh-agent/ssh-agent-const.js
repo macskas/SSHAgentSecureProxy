@@ -24,6 +24,8 @@ const local_sshvars = {
     SSH_AGENTC_ADD_RSA_ID_CONSTRAINED: 24,
     SSH2_AGENTC_ADD_ID_CONSTRAINED: 25,
     SSH_AGENTC_ADD_SMARTCARD_KEY_CONSTRAINED: 26,
+    SSH_AGENTC_EXTENSION: 27,
+    SSH_AGENT_EXTENSION_FAILURE: 28,
     SSH2_AGENT_FAILURE: 30,
     SSH2_MSG_USERAUTH_REQUEST: 50,
     SSH_COM_AGENT2_FAILURE: 102
@@ -53,6 +55,8 @@ const local_sshvars_descriptions = {
     SSH_AGENTC_ADD_RSA_ID_CONSTRAINED: "ssh1 client adds an RSA1 key with constraints",
     SSH2_AGENTC_ADD_ID_CONSTRAINED: "client adds a key with constraints, e.g. a lifetime (ssh-add -t)",
     SSH_AGENTC_ADD_SMARTCARD_KEY_CONSTRAINED: "client adds smartcard keys with constraints",
+    SSH_AGENTC_EXTENSION: "client sends an extension request, e.g. session-bind@openssh.com with the server host key",
+    SSH_AGENT_EXTENSION_FAILURE: "agent knows the extension but it failed",
     SSH2_AGENT_FAILURE: "agent reports a protocol level failure",
     SSH2_MSG_USERAUTH_REQUEST: "userauth request inside the data to be signed, not an agent message",
     SSH_COM_AGENT2_FAILURE: "ssh.com agent reports a failure"

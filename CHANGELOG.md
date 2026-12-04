@@ -11,6 +11,29 @@ time.
 
 ## [Unreleased]
 
+### Added
+
+- The server a sign request is for, in the notification, in a new column of the
+  pending list (with the full host key fingerprints on hover) and in the
+  approve/deny log lines. OpenSSH 8.9+ binds every agent connection to the
+  server's host key (`session-bind@openssh.com`) before it asks for a
+  signature, and a host-bound userauth request carries the host key itself.
+  The proxy reads both, matches a sign request to its bind by session id, and
+  only trusts binds the agent accepted, since the agent checks the server's
+  signature over the session id. With a forwarded agent the jump hosts show up
+  in front of the target ("db01 via jump01"), as long as the ssh on the jump
+  host is 8.9+ as well.
+- The host key is named from `known_hosts`. Hashed entries cannot be read back,
+  so they are matched against the `Host`, `HostName` and `Port` values of
+  `~/.ssh/config` and the files it includes; a server reached by an address
+  that is not in the config is shown by its `SHA256:` fingerprint, the same one
+  `ssh -v` prints as "Server host key".
+- `SSH_AGENTC_EXTENSION` and `SSH_AGENT_EXTENSION_FAILURE` on the stats page.
+- Tests for all of this, including one against two throwaway `sshd` instances
+  on localhost that checks a direct connection, an unbound signature, a
+  forwarded agent behind a jump host and a forged bind (skipped where `sshd`
+  is not installed or does not start).
+
 ### Fixed
 
 - Sign requests to OpenSSH 8.9+ servers were reported as "non-ssh" without a

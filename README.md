@@ -15,6 +15,7 @@ First I started using yubikey with ssh key, but the tooling on linux is just not
 - Lock ssh agent based on idle time
 - Desktop notifications with rate limiting. Requests that arrive together, for example from parallel ssh sessions, are reported in a single popup.
 - The tray icon shows how many sign requests are still waiting, the count is in the tray menu as well.
+- Shows which server a sign request is for, and the jump hosts in front of it with a forwarded agent (needs OpenSSH 8.9+). The host key is named from known_hosts, hashed entries are matched against the hosts in your ssh config.
 - hotkeys. (Only listens for keypresses while something is pending. default: F3 accepts the newest sign request, press it again to walk the rest of the queue, Ctrl+Shift+F3 accepts every pending sign request)
 - optional bypass for X seconds after a single manual approve
 - manual bypass, block all ssh-agent request

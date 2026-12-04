@@ -3,8 +3,10 @@ const { sshvars, sshvars_reverse } = require("./ssh-agent-const");
 const crypto = require('crypto');
 const SSHStats = require('./SSHStats');
 const UserSettings = require('../settings/usersettings');
+const { parseSessionBind } = require('./hostIdentity');
 
-const USERAUTH_PUBLICKEY_METHODS = ["publickey", "publickey-hostbound-v00@openssh.com"];
+const USERAUTH_HOSTBOUND_METHOD = "publickey-hostbound-v00@openssh.com";
+const USERAUTH_PUBLICKEY_METHODS = ["publickey", USERAUTH_HOSTBOUND_METHOD];
 
 const lSSHBuffer = function (instanceName) {
     const myEmitter = new EventEmitter();
@@ -169,7 +171,8 @@ const lSSHBuffer = function (instanceName) {
             username: false,
             service: false,
             method: false,
-            pkalg: false
+            pkalg: false,
+            hostKey: false
         };
         if (message.byteLength < 4)
             return msgdata;
@@ -210,6 +213,15 @@ const lSSHBuffer = function (instanceName) {
                 const msg_pkalg = message.slice(msgoffset, msgoffset + msg_pkalg_size);
                 msgoffset += msg_pkalg_size;
                 msgdata.pkalg = textdecoder.decode(msg_pkalg);
+                if (msgdata.method === USERAUTH_HOSTBOUND_METHOD) {
+                    const view = new DataView(message);
+                    msgoffset += 4 + view.getUint32(msgoffset, false);
+                    const host_key_size = view.getUint32(msgoffset, false);
+                    msgoffset += 4;
+                    if (msgoffset + host_key_size <= message.byteLength) {
+                        msgdata.hostKey = message.slice(msgoffset, msgoffset + host_key_size);
+                    }
+                }
                 if (msgdata.service.length > 0 && msgdata.service.length < 128 && USERAUTH_PUBLICKEY_METHODS.includes(msgdata.method) && msg_sig_follows === 1) {
                     msgdata.complete = true;
                 }
@@ -250,6 +262,7 @@ const lSSHBuffer = function (instanceName) {
                     fingerprint: pubkey_fingerprint,
                     session_id: msgdata.sessionid,
                     service: msgdata.service,
+                    host_key: msgdata.hostKey,
                     hash: message_hash
                 };
                 console.log(`SIGN_REQUEST: key_full_size: ${key_full_size}, message_size: ${message_size}, fp: ${pubkey_fingerprint}, username: ${msgdata.username}, pkalg: ${msgdata.pkalg}`);
@@ -261,9 +274,13 @@ const lSSHBuffer = function (instanceName) {
                     fingerprint: pubkey_fingerprint,
                     session_id: false,
                     service: msgdata.service,
+                    host_key: false,
                     hash: message_hash
                 };
             }
+        }
+        else if (message_type === sshvars.SSH_AGENTC_EXTENSION) {
+            extra_info = parseSessionBind(u8.buffer.slice(loffset, 4 + total_expected));
         }
         else if (message_type === sshvars.SSH2_AGENT_SIGN_RESPONSE) {
             const textdecoder = new TextDecoder();

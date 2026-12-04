@@ -123,6 +123,10 @@ templates["dashboard-pendingrequests.hbs"] = template({"0":function(container,de
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"key_comment") : depth0), depth0))
     + "</td>\n            <td>"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"remote_username") : depth0), depth0))
+    + "</td>\n            <td title=\""
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"remote_host_detail") : depth0), depth0))
+    + "\">"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"remote_host") : depth0), depth0))
     + "</td>\n            <td><button class=\"btn btn-sm btn-block btn-success btn-pendingrequests-accept\" data-client-id=\""
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"client_id") : depth0), depth0))
     + "\">accept</button></td>\n            <td><button class=\"btn btn-sm btn-block btn-danger btn-pendingrequests-deny\" data-client-id=\""
@@ -140,10 +144,10 @@ templates["dashboard-pendingrequests.hbs"] = template({"0":function(container,de
 
   return "    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">pending requests: "
     + container.escapeExpression(container.lambda(((stack1 = (depth0 != null ? lookupProperty(depth0,"pending_requests") : depth0)) != null ? lookupProperty(stack1,"length") : stack1), depth0))
-    + "</caption>\n        <colgroup>\n            <col width=\"14%\">\n            <col width=\"22%\">\n            <col>\n            <col width=\"10%\">\n            <col width=\"5%\">\n            <col width=\"5%\">\n        </colgroup>\n        <thead>\n        <tr>\n            <th>created&nbsp;at</th>\n            <th>key&nbsp;fingerprint</th>\n            <th>key&nbsp;name</th>\n            <th>remote&nbsp;username</th>\n            <th colspan=\"2\">action</th>\n        </tr>\n        </thead>\n        <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(alias1,(depth0 != null ? lookupProperty(depth0,"pending_requests") : depth0),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":21,"column":8},"end":{"line":30,"column":17}}})) != null ? stack1 : "")
+    + "</caption>\n        <colgroup>\n            <col width=\"14%\">\n            <col width=\"20%\">\n            <col>\n            <col width=\"10%\">\n            <col width=\"18%\">\n            <col width=\"5%\">\n            <col width=\"5%\">\n        </colgroup>\n        <thead>\n        <tr>\n            <th>created&nbsp;at</th>\n            <th>key&nbsp;fingerprint</th>\n            <th>key&nbsp;name</th>\n            <th>remote&nbsp;username</th>\n            <th>remote&nbsp;host</th>\n            <th colspan=\"2\">action</th>\n        </tr>\n        </thead>\n        <tbody>\n"
+    + ((stack1 = lookupProperty(helpers,"each").call(alias1,(depth0 != null ? lookupProperty(depth0,"pending_requests") : depth0),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":23,"column":8},"end":{"line":33,"column":17}}})) != null ? stack1 : "")
     + "        </tbody>\n    </table>\n"
-    + ((stack1 = lookupProperty(helpers,"if").call(alias1,((stack1 = (depth0 != null ? lookupProperty(depth0,"pending_requests") : depth0)) != null ? lookupProperty(stack1,"length") : stack1),{"name":"if","hash":{},"fn":container.program(1, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":33,"column":4},"end":{"line":38,"column":11}}})) != null ? stack1 : "");
+    + ((stack1 = lookupProperty(helpers,"if").call(alias1,((stack1 = (depth0 != null ? lookupProperty(depth0,"pending_requests") : depth0)) != null ? lookupProperty(stack1,"length") : stack1),{"name":"if","hash":{},"fn":container.program(1, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":36,"column":4},"end":{"line":41,"column":11}}})) != null ? stack1 : "");
 },"useData":true});
 templates["dashboard-publickeys.hbs"] = template({"0":function(container,depth0,helpers,partials,data) {
     var alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {

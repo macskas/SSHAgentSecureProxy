@@ -93,6 +93,8 @@ const myView = new (function () {
                 created_at: preqs[i].created_at,
                 key_fingerprint: lKeyFingerprint,
                 remote_username: (lUserName ? lUserName : "-"),
+                remote_host: preqs[i].info.host_label || "-",
+                remote_host_detail: preqs[i].info.host_detail || "",
                 key_comment: (public_keys_map.hasOwnProperty(lKeyFingerprint) ? public_keys_map[lKeyFingerprint] : "-")
             });
 
