@@ -1,0 +1,49 @@
+#!/bin/bash
+# Usage: tools/screenshots/shoot.sh [outdir] [--install]
+set -eu
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/../.." && pwd)
+OUT=""
+INSTALL=0
+for arg in "$@"; do
+    case "$arg" in
+        --install) INSTALL=1 ;;
+        *) OUT=$arg ;;
+    esac
+done
+OUT=$(mkdir -p "${OUT:-$REPO/dist/screenshots}" && cd "${OUT:-$REPO/dist/screenshots}" && pwd)
+WORK="$OUT/work"
+mkdir -p "$WORK"
+
+missing=""
+for tool in xvfb-run gnome-shell dbus-run-session gdbus gsettings alacritty convert ssh ssh-agent ssh-add ssh-keygen; do
+    command -v "$tool" > /dev/null || missing="$missing $tool"
+done
+[ -x /usr/sbin/sshd ] || missing="$missing sshd"
+[ -x /usr/libexec/xdg-desktop-portal-gnome ] || missing="$missing xdg-desktop-portal-gnome"
+[ -x "$REPO/node_modules/.bin/electron" ] || missing="$missing node_modules(npm install)"
+if [ -n "$missing" ]; then
+    echo "missing:$missing" >&2
+    exit 1
+fi
+
+echo "== app pages (Xvfb)"
+xvfb-run -a -s '-screen 0 1600x1100x24' node "$HERE/scene.js" pages "$OUT" > "$WORK/pages.log" 2>&1
+
+for scheme in default prefer-dark; do
+    suffix=""
+    [ "$scheme" = prefer-dark ] && suffix="-dark"
+    echo "== desktop ($scheme, headless GNOME Shell)"
+    SHOT_SCHEME=$scheme SHOT_SUFFIX=$suffix dbus-run-session -- "$HERE/gnome-session.sh" "$WORK" \
+        node "$HERE/scene.js" desktop "$WORK" > "$WORK/desktop$suffix.log" 2>&1
+    cp "$WORK/gnome-notification$suffix.png" "$OUT/notification-with-ui$suffix.png"
+    convert "$WORK/gnome-tray$suffix.png" -crop 300x470+1300+0 +repage "$OUT/tray-menu-open$suffix.png"
+    convert "$WORK/gnome-notification$suffix.png" -crop 80x84+0+408 +repage -filter point -resize 250% "$OUT/dock-badge$suffix.png"
+done
+convert "$WORK/gnome-terminal.png" -bordercolor '#555' -border 1 "$OUT/ssh-add-list-masked-keys.png"
+
+ls "$OUT"/*.png
+if [ "$INSTALL" = 1 ]; then
+    cp "$OUT"/*.png "$REPO/.github/screenshots/"
+    echo "installed into .github/screenshots/"
+fi
