@@ -139,7 +139,7 @@ ipcMain.on("dashboard.controls.mode.change", function (event, arg1, arg2) {
 ipcMain.on("about.info.request", function (event) {
     const userinfo = os.userInfo();
     event.reply("about.info.response", {
-        version: UserSettings.get("app.version"),
+        version: app.getVersion(),
         packaged: app.isPackaged ? "packaged build" : "source checkout",
         electron: process.versions.electron,
         chrome: process.versions.chrome,
@@ -259,7 +259,7 @@ app.whenReady().then(() => {
         mainWindow.setMenu(null)
         mainWindow.show()
         remote_send("ssh-agent.state.response", SSHAgentServer.isRunning());
-        remote_send("about.version", UserSettings.get("app.version"));
+        remote_send("about.version", app.getVersion());
 
         if (process.env.APP_MENU) {
             remote_send("renderMenu", process.env.APP_MENU);

@@ -196,7 +196,7 @@ const myTray = new (function () {
 
         menuItems.push({
             enabled: false,
-            label: 'version: '+UserSettings.get("app.version")
+            label: 'version: '+app.getVersion()
         });
 
         const trayMenu = Menu.buildFromTemplate(menuItems);

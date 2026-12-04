@@ -23,8 +23,7 @@ let default_settings = {
     "window.width": { default: 800, description: "mainWindow.width", type: "number", min: 0, max: 3000, internal: true },
     "window.height": { default: 600, description: "mainWindow.height", type: "number", min: 0, max: 3000, internal: true },
 
-    "app.first_run": { default: 1, description: "app.first_run", type: "boolean", internal: true },
-    "app.version": { default: "1.0.4", description: "app.version", type: "string", internal: true }
+    "app.first_run": { default: 1, description: "app.first_run", type: "boolean", internal: true }
 };
 
 const numberValidator = function (lVal) {

@@ -9,6 +9,15 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Fixed
+
+- The about page and the tray menu show the version from `package.json`. They
+  read it from a built-in setting that was still 1.0.4, so 1.0.5 reported
+  itself as 1.0.4. The updater was not affected; it always used the real
+  version.
+
 ## [1.0.5] - 2026-12-04
 
 ### Added
