@@ -86,9 +86,16 @@ const devtools = async (port, filter) => {
             waiting.delete(msg.id);
         }
     });
-    const send = (method, params = {}) => new Promise((resolve) => {
+    const send = (method, params = {}) => new Promise((resolve, reject) => {
         const n = ++id;
-        waiting.set(n, resolve);
+        const timer = setTimeout(() => {
+            waiting.delete(n);
+            reject(new Error(`DevTools ${method} got no answer in 15s`));
+        }, 15000);
+        waiting.set(n, (msg) => {
+            clearTimeout(timer);
+            resolve(msg);
+        });
         ws.send(JSON.stringify({ id: n, method, params }));
     });
     const evaluate = async (expression) => {
@@ -287,7 +294,7 @@ const desktopScene = async ({ main, proxySock, holdTwo, cdpPort }) => {
         await sleep(800);
         await prompt.evaluate("document.getElementById('seconds').value = '3600', true");
         screenshot('ScreenshotWindow', 'true', 'false', 'false', path.join(OUT, `bypass-prompt${SUFFIX}.png`));
-        await prompt.evaluate("require('electron').ipcRenderer.send('bypass-prompt.cancel'), true");
+        await prompt.evaluate("setTimeout(() => require('electron').ipcRenderer.send('bypass-prompt.cancel'), 10), true");
         prompt.close();
         await sleep(500);
     }
