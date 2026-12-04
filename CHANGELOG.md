@@ -19,6 +19,11 @@ time.
   ("Approve 3" on a merged popup), Approve all decides everything pending.
   A popup closes itself once its requests are decided elsewhere, so no stale
   button is left. The `notification.actions` setting turns the buttons off.
+- Pending requests in the tray menu: "approve all (N)" and "deny all (N)"
+  decide the requests the menu showed, and the newest five are listed as
+  `user@server (key)` with their own approve and deny. The server name is the
+  one from known_hosts, as in the notification; the menu is rebuilt whenever
+  the set of pending requests changes.
 
 ## [1.0.12] - 2026-12-04
 

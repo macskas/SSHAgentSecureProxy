@@ -43,6 +43,8 @@ Buttons on the notification
 -----------
 Where the notification server supports actions (GNOME, KDE, most Linux desktops) the sign request popup carries Approve, Approve all and Deny buttons; on GNOME they show on the expanded banner (the arrow, or hover). Approve and Deny decide only the requests that popup is about, a merged popup says how many ("Approve 3"), Approve all decides everything pending. A popup closes once its requests are decided elsewhere. Popups dropped by the popup limit (`notification.popup_limit_count`) have no buttons, decide those on the dashboard, in the tray or with the hotkeys. Turn the buttons off with `notification.actions`.
 
+The tray menu lists the pending requests too: "approve all (N)" and "deny all (N)" decide the requests shown in the menu when it was opened, and every request (the newest five, `user@server (key)`) has its own approve and deny.
+
 Server names in notifications
 -----------
 With OpenSSH 8.9 or newer the proxy knows the host key of the server a sign request is for. The notification and the pending list show a name for it only when `~/.ssh/known_hosts` gives one; otherwise the `SHA256:` fingerprint goes to the log, the same one `ssh -v` prints as "Server host key".
@@ -94,7 +96,8 @@ dock and the tray icon show the number of pending requests.
 | Light | Dark |
 |---|---|
 | ![Notification, dock badge and dashboard](.github/screenshots/notification-with-ui.png) | ![Notification, dock badge and dashboard, dark](.github/screenshots/notification-with-ui-dark.png) |
-| ![Tray menu](.github/screenshots/tray-menu-open.png) ![Dock badge](.github/screenshots/dock-badge.png) | ![Tray menu, dark](.github/screenshots/tray-menu-open-dark.png) ![Dock badge, dark](.github/screenshots/dock-badge-dark.png) |
+| ![Tray menu with the pending requests](.github/screenshots/tray-menu-open.png) ![Tray menu, one request opened](.github/screenshots/tray-menu-request.png) | ![Tray menu with the pending requests, dark](.github/screenshots/tray-menu-open-dark.png) ![Tray menu, one request opened, dark](.github/screenshots/tray-menu-request-dark.png) |
+| ![Dock badge](.github/screenshots/dock-badge.png) | ![Dock badge, dark](.github/screenshots/dock-badge-dark.png) |
 
 Masked key names: `ssh-add -l` through the proxy lists `key-0`, `key-1` instead of the real key comments.
 

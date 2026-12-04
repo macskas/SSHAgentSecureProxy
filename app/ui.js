@@ -22,6 +22,7 @@ const HotkeyManager = require('./hotkeys/HotkeyManager');
 const PortalShortcuts = require('./hotkeys/PortalShortcuts');
 const { ensureDesktopEntry } = require('./ui/desktopEntry');
 const { notificationActions, runNotificationAction } = require('./ui/notificationActions');
+const { pendingLabel } = require('./ui/trayPendingItems');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -462,10 +463,19 @@ app.whenReady().then(() => {
     });
 
     globalEvents.on("pendingRequests.changed", function (count) {
+        myTray.setPendingRequests(pendingRequests.getPendingRequests().map(function (req) {
+            const comment = SSHStats.getKeyCommentByFingerprint(req.info.fingerprint);
+            return { client_id: req.client_id, label: pendingLabel(req.info, comment ? path.basename(comment) : "") };
+        }));
         myTray.setPendingCount(count);
         app.setBadgeCount(count);
         myNotification.closeResolved((id) => pendingRequests.isPending(id));
         remote_send("pendingRequests.response", pendingRequests.getPendingRequests());
+    });
+
+    globalEvents.on("tray.pendingRequests", function (action, ids) {
+        const count = runNotificationAction(action, ids, pendingRequests);
+        myLogger.add("debug", `tray menu "${action}" decided ${count} sign request(s)`);
     });
 
     globalEvents.on("pendingRequests.empty", function () {

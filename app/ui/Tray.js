@@ -2,6 +2,7 @@ const { Tray, nativeImage, app, Menu} = require('electron');
 const path = require('path');
 const UserSettings = require("../settings/usersettings");
 const globalEvents = require('../globalEvents');
+const { trayPendingItems } = require('./trayPendingItems');
 
 
 const myTray = new (function () {
@@ -13,7 +14,8 @@ const myTray = new (function () {
     let pending_count = 0;
     let tray_mode = false;
     let tray_icon_key = false;
-    let menu_pending_count = -1;
+    let menu_pending_key = null;
+    let pending_requests = [];
 
     const tray_size = process.platform === 'darwin' ? [ 24, 24 ] : [ 128, 128 ];
 
@@ -93,10 +95,19 @@ const myTray = new (function () {
             tray_mode = wanted_mode;
         }
         tray.setToolTip(pending_count > 0 ? `pending sign-requests: ${pending_count}` : "SSH agent ui");
-        if (menu_pending_count !== pending_count) {
-            menu_pending_count = pending_count;
+        const pending_key = JSON.stringify(pending_requests);
+        if (menu_pending_key !== pending_key) {
+            menu_pending_key = pending_key;
             self.updateTrayMenu();
         }
+    }
+
+    this.setPendingRequests = function (requests) {
+        pending_requests = Array.isArray(requests) ? requests : [];
+        if (tray) {
+            applyTrayState();
+        }
+        return this;
     }
 
     this.setPendingCount = function (count) {
@@ -129,16 +140,9 @@ const myTray = new (function () {
             accept_seconds_list.sort(function (a, b) { return a-b });
         }
 
-        let menuItems = [];
-        if (pending_count > 0) {
-            menuItems.push({
-                enabled: false,
-                label: `pending sign-requests: ${pending_count}`
-            });
-            menuItems.push({
-                type: "separator"
-            });
-        }
+        let menuItems = trayPendingItems(pending_requests, function (action, ids) {
+            globalEvents.emit("tray.pendingRequests", action, ids);
+        });
         menuItems.push({
             label: 'show',
             click: () => {
