@@ -9,6 +9,26 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Changed
+
+- The macOS build is ad-hoc signed (`identity: "-"`, no hardened runtime).
+  macOS refused the notifications of the unsigned app with "UNErrorDomain
+  error 1"; the ad-hoc signed app hands them over without an error. Whether
+  the banner shows could not be seen on a GitHub runner, which has no
+  notification UI; if macOS still refuses, the window opens instead as before.
+  A downloaded ad-hoc app still needs "Open Anyway" once, it is not notarized.
+
+### Added
+
+- macOS smoke test workflow (`.github/workflows/macos-smoke.yml`), separate
+  from the release: runs the app from the source checkout and the ad-hoc
+  signed packaged app on a macOS runner, checks the window, dock activate,
+  masked `ssh-add -l`, a signature through the approval queue, the custom
+  bypass window and the dark theme, and uploads screenshots.
+- macOS screenshots in the README.
+
 ## [1.0.13] - 2026-12-04
 
 ### Added

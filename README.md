@@ -29,6 +29,7 @@ How to start?
 ### binary (appimage, dmg)
 - Just download the latest appImage/dmg and run it. Should work on any linux/macos machine. The binary is built by github workflow. 
 - Autoupdate supported.
+- The dmg is ad-hoc signed, not notarized: on first start macOS refuses to open it, allow it in System Settings, Privacy & Security, "Open Anyway" (or `xattr -dr com.apple.quarantine /Applications/SSHAgentSecureUI.app`).
 - The AppImage writes `~/.local/share/applications/ssh-agent-secure-ui.desktop` for itself and keeps its `Exec` pointing at the AppImage, also after an update renames the file. GNOME needs it for notifications, and the Wayland hotkeys need it too. Turn it off with the `desktop.create_entry` setting.
 
 ### npm (if you already have npm, nodejs, etc installed it might be faster)
@@ -99,6 +100,13 @@ dock and the tray icon show the number of pending requests.
 | ![Tray menu with the pending requests](.github/screenshots/tray-menu-open.png) ![Custom temporary bypass](.github/screenshots/bypass-prompt.png) | ![Tray menu with the pending requests, dark](.github/screenshots/tray-menu-open-dark.png) ![Custom temporary bypass, dark](.github/screenshots/bypass-prompt-dark.png) |
 | ![Dock badge](.github/screenshots/dock-badge.png) | ![Dock badge, dark](.github/screenshots/dock-badge-dark.png) |
 
+On macOS (Apple silicon, the ad-hoc signed app on a GitHub runner): the dock
+and the menu bar icon show the pending count, the custom bypass window, dark theme.
+
+| Pending request | Custom bypass | Dark |
+|---|---|---|
+| ![macOS: pending request, dock and menu bar badge](.github/screenshots/macos-pending.png) | ![macOS: custom temporary bypass](.github/screenshots/macos-bypass-prompt.png) | ![macOS: dark theme](.github/screenshots/macos-dark.png) |
+
 Masked key names: `ssh-add -l` through the proxy lists `key-0`, `key-1` instead of the real key comments.
 
 ![ssh-add -l with masked key names](.github/screenshots/ssh-add-list-masked-keys.png "ssh-add -l with masked key names")
@@ -113,4 +121,4 @@ The window follows the system colour scheme; the theme button in the menu bar sw
 | Settings | ![Settings](.github/screenshots/menu-settings.png) | ![Settings, dark](.github/screenshots/menu-settings-dark.png) |
 | About | ![About](.github/screenshots/menu-about.png) | ![About, dark](.github/screenshots/menu-about-dark.png) |
 
-The screenshots are made by `tools/screenshots/shoot.sh`, see [its README](tools/screenshots/README.md).
+The screenshots are made by `tools/screenshots/shoot.sh`, see [its README](tools/screenshots/README.md). The macOS ones come from the `macos-smoke` artifact of the [macOS smoke test](.github/workflows/macos-smoke.yml) (`tools/macos-smoke/smoke.js`).
