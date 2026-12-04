@@ -182,6 +182,31 @@ describe('sign request', () => {
         assert.equal(Buffer.from(info.session_id).length, 32);
     });
 
+    it('extracts the user from a host-bound userauth request (OpenSSH 8.9+)', () => {
+        const buf = new lSSHBuffer('t');
+        const seen = collect(buf);
+        const data = wire.userauthSignData({
+            username: 'root',
+            pkalg: 'rsa-sha2-512',
+            method: 'publickey-hostbound-v00@openssh.com',
+            hostKey: wire.ecdsaBlob('nistp256'),
+        });
+        buf.receive(wire.signRequest(wire.rsaBlob(256), data));
+
+        const info = seen.ready[0].extra;
+        assert.equal(info.username, 'root');
+        assert.equal(info.service, 'ssh-connection');
+        assert.equal(info.pkalg, 'rsa-sha2-512');
+    });
+
+    it('leaves the user unknown for an unknown userauth method', () => {
+        const buf = new lSSHBuffer('t');
+        const seen = collect(buf);
+        const data = wire.userauthSignData({ username: 'root', method: 'hostbased' });
+        buf.receive(wire.signRequest(wire.ed25519Blob(), data));
+        assert.equal(seen.ready[0].extra.username, false);
+    });
+
     it('leaves the user unknown for data that is not an ssh userauth request', () => {
         const buf = new lSSHBuffer('t');
         const seen = collect(buf);

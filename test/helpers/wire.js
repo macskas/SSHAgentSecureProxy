@@ -42,15 +42,16 @@ const identitiesAnswer = (keys) => frame(12, Buffer.concat([
     ...keys.map(({ blob, comment }) => Buffer.concat([sshString(blob), sshString(comment)])),
 ]));
 
-const userauthSignData = ({ username, service = 'ssh-connection', pkalg = 'ssh-ed25519' }) => Buffer.concat([
+const userauthSignData = ({ username, service = 'ssh-connection', pkalg = 'ssh-ed25519', method = 'publickey', hostKey }) => Buffer.concat([
     sshString(Buffer.alloc(32, 7)),
     Buffer.from([50]),
     sshString(username),
     sshString(service),
-    sshString('publickey'),
+    sshString(method),
     Buffer.from([1]),
     sshString(pkalg),
     sshString(ed25519Blob()),
+    ...(hostKey ? [sshString(hostKey)] : []),
 ]);
 
 const signRequest = (keyBlob, data, flags = 0) => frame(13, Buffer.concat([

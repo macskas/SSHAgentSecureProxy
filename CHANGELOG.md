@@ -9,6 +9,18 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Fixed
+
+- Sign requests to OpenSSH 8.9+ servers were reported as "non-ssh" without a
+  username. When the agent is bound to the host key (`session-bind@openssh.com`,
+  "bound agent to hostkey" in `ssh -v`), ssh signs with the
+  `publickey-hostbound-v00@openssh.com` method instead of `publickey`, and only
+  `publickey` was recognised. It only happened with servers that offer the
+  host-bound method, which is why some connections showed the user and others
+  did not.
+
 ## [1.0.7] - 2026-12-04
 
 ### Added
