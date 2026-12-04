@@ -5,10 +5,17 @@ const form = document.getElementById('bypass-form');
 const input = document.getElementById('seconds');
 const error = document.getElementById('error');
 
+let submitting = false;
+
 form.addEventListener('submit', async function (e) {
     e.preventDefault();
+    if (submitting) {
+        return;
+    }
+    submitting = true;
     const result = await ipcRenderer.invoke('bypass-prompt.submit', input.value);
     if (!result.ok) {
+        submitting = false;
         error.textContent = result.error;
         input.select();
     }

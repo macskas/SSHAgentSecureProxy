@@ -3,7 +3,7 @@ const fs = require('fs');
 const isAccelerator = require('electron-is-accelerator');
 const { BACKENDS } = require('../hotkeys/hotkeyBackend');
 
-const THEMES = ["system", "light", "dark"];
+const { THEMES } = require('../ui/themeSource');
 
 let default_settings = {
     "agent.listen_path": { default: "/tmp/sock", description: "My SSH agent socket", type: "string" },

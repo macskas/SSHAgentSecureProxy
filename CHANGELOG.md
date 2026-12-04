@@ -48,6 +48,13 @@ time.
 - macOS: unsigned builds cannot post notifications, and the failure was
   silent. The first failure is logged and the window opens for each new sign
   request instead.
+- A hand-edited, unknown `ui.theme` value made the start fail before the
+  window opened; it now falls back to the system theme.
+- Pressing Enter several times in the custom bypass window applied and logged
+  the bypass more than once.
+- macOS: the custom bypass window takes the focus from the app in front, so it
+  does not open behind it when started from the menu bar.
+- `run.sh` is no longer packed into the app.
 
 ### Changed
 

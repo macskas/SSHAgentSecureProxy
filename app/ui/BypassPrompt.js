@@ -1,4 +1,4 @@
-const { BrowserWindow, ipcMain, nativeTheme } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeTheme } = require('electron');
 const path = require('path');
 const { parseBypassSeconds } = require('./bypassSeconds');
 
@@ -12,6 +12,7 @@ ipcMain.handle("bypass-prompt.submit", function (event, value) {
     const result = parseBypassSeconds(value);
     if (result.ok) {
         const handler = submitHandler;
+        submitHandler = null;
         promptWindow.close();
         if (handler) {
             handler(result.seconds);
@@ -29,6 +30,9 @@ ipcMain.on("bypass-prompt.cancel", function (event) {
 const openBypassPrompt = function ({ icon, onSubmit }) {
     submitHandler = onSubmit;
     if (promptWindow) {
+        if (process.platform === "darwin") {
+            app.focus({ steal: true });
+        }
         promptWindow.show();
         promptWindow.focus();
         return promptWindow;
@@ -53,6 +57,9 @@ const openBypassPrompt = function ({ icon, onSubmit }) {
     // ready-to-show never fires for this app's windows on Wayland
     promptWindow.webContents.once("did-finish-load", function () {
         if (promptWindow) {
+            if (process.platform === "darwin") {
+                app.focus({ steal: true });
+            }
             promptWindow.show();
             promptWindow.focus();
         }

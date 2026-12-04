@@ -24,6 +24,7 @@ const { ensureDesktopEntry } = require('./ui/desktopEntry');
 const { notificationActions, runNotificationAction } = require('./ui/notificationActions');
 const { openBypassPrompt } = require('./ui/BypassPrompt');
 const { displayField } = require('./ui/displayField');
+const { themeSource } = require('./ui/themeSource');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -62,7 +63,7 @@ const remote_send = function (...args) {
     mainWindow.webContents.send(...args);
 }
 
-const themeState = () => ({ theme: UserSettings.get("ui.theme", "system"), dark: nativeTheme.shouldUseDarkColors });
+const themeState = () => ({ theme: themeSource(UserSettings.get("ui.theme", "system")), dark: nativeTheme.shouldUseDarkColors });
 const windowBackground = () => (nativeTheme.shouldUseDarkColors ? "#1b1e24" : "#ffffff");
 
 ipcMain.on("ui.theme.request", function (event) {
@@ -228,7 +229,7 @@ app.whenReady().then(() => {
     let resizeTimer = false;
 
     UserSettings.setUserDataPath("default", app.getPath("userData"));
-    nativeTheme.themeSource = UserSettings.get("ui.theme", "system");
+    nativeTheme.themeSource = themeSource(UserSettings.get("ui.theme", "system"));
     nativeTheme.on("updated", function () {
         if (mainWindow) {
             mainWindow.setBackgroundColor(windowBackground());
