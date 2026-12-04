@@ -112,16 +112,13 @@ const screenshot = (name) => {
     } else {
         note('no notification failure was reported: the popup was handed to macOS (whether it is visible needs a person or a screenshot)');
     }
+    const showDashboard = async () => {
+        await main.evaluate(`${MAIN}.show(), true`);
+        await page.evaluate("document.querySelector('.nav-link[data-item=\"dashboard\"]').click(), true");
+        await sleep(800);
+    };
+    await showDashboard();
     screenshot('2-pending');
-    await sleep(4000);
-    screenshot('2b-pending-later');
-    const ncprefs = spawnSync('plutil', ['-convert', 'json', '-o', '-', path.join(os.homedir(), 'Library/Preferences/com.apple.ncprefs.plist')], { encoding: 'utf8' });
-    try {
-        const apps = (JSON.parse(ncprefs.stdout).apps || []).filter((a) => /ssh-agent|electron/i.test(a['bundle-id'] || ''));
-        note(`notification center registrations: ${JSON.stringify(apps.map((a) => ({ id: a['bundle-id'], flags: a.flags, auth: a.auth })))}`);
-    } catch (e) {
-        note(`notification center registrations unreadable: ${(ncprefs.stderr || e.message).trim()}`);
-    }
     await page.evaluate("require('electron').ipcRenderer.send('pendingRequests.accept.all'), true");
     const signed = await signing;
     check('approving lets the signature through', signed.code === 0 && fs.existsSync(`${data}.sig`), `code=${signed.code} ${signed.err.trim()}`);
@@ -145,7 +142,7 @@ const screenshot = (name) => {
     check('30 s bypass applied', /bypass-temp/.test(mode) && /"temp_bypass_seconds":30/.test(mode), mode);
 
     await main.evaluate("require('electron').nativeTheme.themeSource = 'dark', true");
-    await sleep(800);
+    await showDashboard();
     const dark = await page.evaluate("getComputedStyle(document.body).backgroundColor");
     check('dark theme applies', dark === 'rgb(27, 30, 36)', dark);
     screenshot('4-dark');
