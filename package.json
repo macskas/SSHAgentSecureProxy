@@ -50,7 +50,7 @@
   },
   "homepage": "https://github.com/macskas/SSHAgentSecureProxy",
   "devDependencies": {
-    "electron": "^42.9.0",
+    "electron": "^45.6.1",
     "electron-builder": "^26.15.3"
   },
   "dependencies": {

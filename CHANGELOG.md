@@ -9,6 +9,21 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Changed
+
+- Electron 42 to 45. The tray problem that kept 43 out was fixed upstream in
+  43.4.1 and 44.0.0 (electron/electron#52951): the StatusNotifierItem now
+  registers under its unique bus name and answers property reads on both the
+  `org.kde` and the `org.freedesktop` interface. None of the breaking changes
+  of 43 to 45 touch the APIs this app uses.
+
+### Security
+
+- Electron 42 no longer receives security fixes; only the three newest major
+  versions (43, 44, 45) are supported.
+
 ## [1.0.4] - 2026-08-13
 
 ### Added
