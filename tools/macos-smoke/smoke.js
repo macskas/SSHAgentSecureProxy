@@ -62,33 +62,40 @@ const screenshot = (name) => {
     await waitFor(() => fs.existsSync(proxySock), 30000);
     const main = await devtools(inspectPort, () => true);
     const appModule = (rel) => `process.mainModule.require(${JSON.stringify(path.join(REPO, 'app', rel))})`;
-    const windowState = () => main.evaluate("JSON.stringify(require('electron').BrowserWindow.getAllWindows().map(w => ({ title: w.getTitle(), visible: w.isVisible(), focused: w.isFocused() })))");
+    const windowState = async () => JSON.parse(await main.evaluate("JSON.stringify(require('electron').BrowserWindow.getAllWindows().map(w => ({ page: w.webContents.getURL().split('/').pop(), title: w.getTitle(), visible: w.isVisible(), focused: w.isFocused() })))"));
+    const windowOf = async (page) => (await windowState()).find((w) => w.page === page);
+    const MAIN = "require('electron').BrowserWindow.getAllWindows().find(w => w.webContents.getURL().endsWith('index.html'))";
     const logs = () => page.evaluate("new Promise(res => { const { ipcRenderer } = require('electron'); ipcRenderer.once('logs.response', (e, l) => res(l.map(x => x.level + ' ' + x.message))); ipcRenderer.send('logs.request'); })");
 
     check('app starts, proxy socket listens', true);
-    const started = JSON.parse(await windowState());
-    check('main window exists', started.some((w) => w.title === 'SSH agent ui'), JSON.stringify(started));
+    let started;
+    try {
+        started = await waitFor(async () => { const w = await windowOf('index.html'); return w && w.visible ? w : null; }, 15000);
+    } catch (e) {
+        started = await windowOf('index.html');
+    }
+    check('main window opens', Boolean(started && started.visible), JSON.stringify(await windowState()));
     screenshot('1-started');
 
-    await main.evaluate("require('electron').BrowserWindow.getAllWindows().find(w => w.getTitle() === 'SSH agent ui').hide(), true");
+    await main.evaluate(`${MAIN}.hide(), true`);
     await sleep(500);
     await main.evaluate("require('electron').app.emit('activate'), true");
     await sleep(800);
-    const afterActivate = JSON.parse(await windowState()).find((w) => w.title === 'SSH agent ui');
+    const afterActivate = await windowOf('index.html');
     check('dock click (activate) brings back a hidden window', afterActivate && afterActivate.visible, JSON.stringify(afterActivate));
 
     const listed = await run('ssh-add', ['-l'], { SSH_AUTH_SOCK: proxySock });
     const listOut = spawnSync('ssh-add', ['-l'], { env: { ...process.env, SSH_AUTH_SOCK: proxySock }, encoding: 'utf8' }).stdout;
     check('ssh-add -l through the proxy, key name masked', listed.code === 0 && /key-0/.test(listOut) && !/laptop/.test(listOut), listOut.trim());
 
-    await main.evaluate("require('electron').BrowserWindow.getAllWindows().find(w => w.getTitle() === 'SSH agent ui').hide(), true");
+    await main.evaluate(`${MAIN}.hide(), true`);
     const data = path.join(base, 'data.txt');
     fs.writeFileSync(data, 'smoke');
     const signing = run('ssh-keygen', ['-Y', 'sign', '-f', `${key}.pub`, '-n', 'smoke', data], { SSH_AUTH_SOCK: proxySock });
     await sleep(3000);
     const pendingCount = await page.evaluate("new Promise(res => { const { ipcRenderer } = require('electron'); ipcRenderer.once('pendingRequests.response', (e, r) => res(r.length)); ipcRenderer.send('pendingRequests.request'); })");
     check('a signature waits for a decision', pendingCount === 1, `pending=${pendingCount}`);
-    const afterRequest = JSON.parse(await windowState()).find((w) => w.title === 'SSH agent ui');
+    const afterRequest = await windowOf('index.html');
     const failure = (await logs()).find((l) => l.includes('cannot show notifications'));
     if (failure) {
         note(`notification failed, as expected for an unsigned build: ${failure}`);
@@ -104,7 +111,7 @@ const screenshot = (name) => {
     await main.evaluate(`${appModule('globalEvents')}.emit('tray.bypassPrompt'), true`);
     const prompt = await devtools(cdpPort, (t) => t.type === 'page' && t.url.includes('bypass-prompt.html'));
     await sleep(1000);
-    const promptState = JSON.parse(await windowState()).find((w) => w.title === 'Temporary bypass');
+    const promptState = await windowOf('bypass-prompt.html');
     check('custom bypass window opens', promptState && promptState.visible, JSON.stringify(promptState));
     note(`custom bypass window focused: ${promptState ? promptState.focused : 'no window'}`);
     await prompt.evaluate("document.getElementById('seconds').value = '30', true");
