@@ -46,7 +46,8 @@ for scheme in default prefer-dark; do
             done ;;
     esac
     cp "$WORK/gnome-notification$suffix.png" "$OUT/notification-with-ui$suffix.png"
-    cp "$WORK/tray-menu-open$suffix.png" "$WORK/tray-menu-request$suffix.png" "$OUT/"
+    cp "$WORK/tray-menu-open$suffix.png" "$OUT/"
+    convert "$WORK/bypass-prompt$suffix.png" -bordercolor '#888' -border 1 "$OUT/bypass-prompt$suffix.png"
     convert "$WORK/gnome-notification$suffix.png" -crop 80x84+0+408 +repage -filter point -resize 250% "$OUT/dock-badge$suffix.png"
 done
 convert "$WORK/gnome-terminal.png" -bordercolor '#555' -border 1 "$OUT/ssh-add-list-masked-keys.png"

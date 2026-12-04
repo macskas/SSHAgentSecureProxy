@@ -186,7 +186,7 @@ const startWorld = async () => {
         };
     };
 
-    return { page, main, proxySock, holdTwo };
+    return { page, main, proxySock, holdTwo, cdpPort };
 };
 
 const blurPrivatePaths = (page) => page.evaluate(`(() => {
@@ -249,7 +249,7 @@ const pagesScene = async ({ page, holdTwo }) => {
     }
 };
 
-const desktopScene = async ({ main, proxySock, holdTwo }) => {
+const desktopScene = async ({ main, proxySock, holdTwo, cdpPort }) => {
     const gdbus = (...args) => spawnSync('gdbus', ['call', '--session', ...args], { encoding: 'utf8' }).stdout.trim();
     const shell = (js) => gdbus('-d', 'org.gnome.Shell', '-o', '/org/gnome/Shell', '-m', 'org.gnome.Shell.Eval', js);
     const screenshot = (method, ...args) => console.log(method, gdbus('-d', 'org.gnome.Shell.Screenshot', '-o', '/org/gnome/Shell/Screenshot',
@@ -280,10 +280,16 @@ const desktopScene = async ({ main, proxySock, holdTwo }) => {
         await sleep(1200);
         full('gnome-tray');
         menuArea('tray-menu-open');
-        shell(`${menu}._getMenuItems().find(i => i.menu && i.menu !== ${menu}).setSubmenuShown(true)`);
-        await sleep(800);
-        menuArea('tray-menu-request');
+        const custom = `${menu}._getMenuItems().find(i => i.label && i.label.text.startsWith("tmp: bypass (custom"))`;
+        shell(`${custom}._dbusItem.handleEvent("clicked", imports.gi.GLib.Variant.new("i", 0), global.get_current_time())`);
         shell(`${menu}.close()`);
+        const prompt = await devtools(cdpPort, (t) => t.type === 'page' && t.url.includes('bypass-prompt.html'));
+        await sleep(800);
+        await prompt.evaluate("document.getElementById('seconds').value = '3600', true");
+        screenshot('ScreenshotWindow', 'true', 'false', 'false', path.join(OUT, `bypass-prompt${SUFFIX}.png`));
+        await prompt.evaluate("require('electron').ipcRenderer.send('bypass-prompt.cancel'), true");
+        prompt.close();
+        await sleep(500);
     }
 
     shell('Main.messageTray.getSources().forEach(s => s.destroy())');
