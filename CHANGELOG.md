@@ -11,6 +11,17 @@ time.
 
 ## [Unreleased]
 
+### Added
+
+- Tests on the built-in `node:test` runner, no new dependencies: `npm test`.
+  Unit tests cover message framing, the size cap, sign request decoding and
+  key comment masking in `lSSHBuffer`, and the approval rules in
+  `pendingRequests` (remembered decisions, auto-approve, bypass). An
+  integration test puts the proxy in front of a throwaway `ssh-agent` and
+  drives it with `ssh-add` and `ssh-keygen -Y sign`, so a sign request is shown
+  to wait for approval and to come back with a valid signature. CI runs the
+  tests before building a release.
+
 ### Changed
 
 - Electron 42 to 45. The tray problem that kept 43 out was fixed upstream in
