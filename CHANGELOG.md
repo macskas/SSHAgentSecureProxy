@@ -13,6 +13,18 @@ time.
 
 ### Added
 
+- The AppImage keeps a desktop entry at
+  `~/.local/share/applications/ssh-agent-secure-ui.desktop` (honouring
+  `XDG_DATA_HOME`) with its icon under `~/.local/share/icons`. Electron sends
+  every notification with the hint `desktop-entry: ssh-agent-secure-ui`, and
+  GNOME (seen on 22.04) did not update the notifications of an app without a
+  matching entry; the `.deb` installed one, the AppImage did not. The Wayland
+  hotkey portal identifies the app by the same entry. `Exec` is checked at
+  every start and rewritten when the AppImage has moved, which happens on every
+  update while the file name carries the version. An entry the app did not
+  write is left alone, and `desktop.create_entry` turns it off. No root,
+  D-Bus reload or executable bit is needed: GNOME watches the directory.
+
 - A rough OpenSSH version range for both ends of a sign request, in the
   approve/deny log lines only. The agent never sees a version string, so it is
   inferred: key types and signature algorithms set a minimum (ECDSA 5.7,

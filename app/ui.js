@@ -20,6 +20,7 @@ const { installShutdownHandlers } = require('./shutdownSignals');
 const { chooseHotkeyBackend } = require('./hotkeys/hotkeyBackend');
 const HotkeyManager = require('./hotkeys/HotkeyManager');
 const PortalShortcuts = require('./hotkeys/PortalShortcuts');
+const { ensureDesktopEntry } = require('./ui/desktopEntry');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -211,6 +212,21 @@ app.whenReady().then(() => {
 
     UserSettings.setUserDataPath("default", app.getPath("userData"));
     hotkeys = createHotkeys();
+    if (process.platform === "linux" && process.env.APPIMAGE && UserSettings.get("desktop.create_entry", 1)) {
+        try {
+            const entry = ensureDesktopEntry({
+                appImage: process.env.APPIMAGE,
+                iconFile: path.join(__dirname, "resources/agent-icon-default.png"),
+            });
+            if (entry.status === "created" || entry.status === "updated") {
+                myLogger.add("info", `desktop entry ${entry.status}: ${entry.file}`);
+            } else if (entry.status === "foreign") {
+                myLogger.add("info", `desktop entry left alone, it was not written by this app: ${entry.file}`);
+            }
+        } catch (e) {
+            myLogger.add("warn", `cannot write the desktop entry (${e.message})`);
+        }
+    }
     const image = nativeImage.createFromPath(path.join(__dirname, "resources/agent-icon-default.png"));
 
     let first_run = UserSettings.get("app.first_run", 0);

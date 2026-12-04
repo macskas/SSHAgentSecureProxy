@@ -29,6 +29,7 @@ How to start?
 ### binary (appimage, dmg)
 - Just download the latest appImage/dmg and run it. Should work on any linux/macos machine. The binary is built by github workflow. 
 - Autoupdate supported.
+- The AppImage writes `~/.local/share/applications/ssh-agent-secure-ui.desktop` for itself and keeps its `Exec` pointing at the AppImage, also after an update renames the file. GNOME needs it for notifications, and the Wayland hotkeys need it too. Turn it off with the `desktop.create_entry` setting.
 
 ### npm (if you already have npm, nodejs, etc installed it might be faster)
 - Install nodejs (20 or newer), npm.

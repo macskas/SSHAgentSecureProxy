@@ -10,6 +10,7 @@ let default_settings = {
     "agent.mask_key_comment": { default: 1, description: "Mask key names", type: "boolean" },
     "lock.idle_seconds": { default: 600, description: "Idle seconds", type: "number", "min": 0, "max": 86400 },
     "tray.pending_count_on_icon": { default: 1, description: "Show the pending count on the tray icon", type: "boolean" },
+    "desktop.create_entry": { default: 1, description: "Keep a desktop entry for the AppImage (GNOME notifications, Wayland hotkeys)", type: "boolean" },
     "dashboard.accept_seconds": { default: "600 1800", description: "Buttons in dashboard/tray", type: "string" },
     "notification.popup": { default: 1, description: "Notification popups", type: "boolean" },
     "notification.popup_sound": { default: 1, description: "Popup sounds", type: "boolean" },
