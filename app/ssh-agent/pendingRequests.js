@@ -57,7 +57,7 @@ const pendingRequests = new (function () {
 
         const approveAutomatically = (reason) => {
             logger.add("info", `Sign request automatically approved (${reason}). ${requestSummary(info)}`);
-            SSHStats.add_decision("approved_automatically");
+            SSHStats.add_decision("approved_automatically", info);
             this.accept(client_id);
             return true;
         };
@@ -94,7 +94,7 @@ const pendingRequests = new (function () {
                 self.removeDeniedHash(deniedHash);
             }, deniedHashTimeout*1000).unref();
 
-            SSHStats.add_decision("denied");
+            SSHStats.add_decision("denied", conns[client_id].info);
             conns[client_id].client.continueDeny();
             delete conns[client_id];
             emitChanged();
@@ -152,7 +152,7 @@ const pendingRequests = new (function () {
         if (conns.hasOwnProperty(client_id)) {
             logger.add("info", `Sign request manually approved. ${requestSummary(conns[client_id].info)}`);
         }
-        SSHStats.add_decision("approved_manually");
+        SSHStats.add_decision("approved_manually", conns.hasOwnProperty(client_id) ? conns[client_id].info : null);
         const AutoApprove_seconds = UserSettings.get("controls.autoapprove_seconds", 0);
         if (AutoApprove_seconds > 0) {
             globalEvents.emit("pendingRequests.autoapprove.enabled");

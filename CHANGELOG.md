@@ -9,6 +9,27 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Added
+
+- Stats: sign requests by server. Approved and denied ssh sign requests are
+  counted per server host key and listed with the name from known_hosts, or the
+  host key fingerprint in a smaller monospace font when the name is unknown.
+  Requests without a host key (clients older than OpenSSH 8.9) share one
+  "unknown server" row; non-ssh signatures are not counted.
+- Dark mode. The window follows the system colour scheme by default; the
+  theme button in the menu bar cycles system, light and dark, and the choice is
+  kept in the `ui.theme` setting (`nativeTheme.themeSource`).
+
+### Changed
+
+- Logs: smaller font, the date and level columns no longer wrap, and long
+  messages break anywhere instead of widening the table. Decisions are coloured
+  (approved green, denied and blocked red), warn and error levels too, host key
+  fingerprints are set in a smaller monospace font, and the field names and the
+  OpenSSH version estimate are dimmed, with LEGACY in red.
+
 ## [1.0.11] - 2026-12-04
 
 ### Added

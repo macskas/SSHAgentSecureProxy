@@ -8,6 +8,7 @@ const SSHStats = new (function() {
     const self = this;
     let ssh_events = {};
     let ssh_keys = {};
+    let hosts = {};
     let eventTimerPublicKeys = false;
     let eventTimerSimple = false;
 
@@ -22,14 +23,64 @@ const SSHStats = new (function() {
     this.reset = function () {
         ssh_events = {};
         ssh_keys = {};
+        hosts = {};
         decisions = { approved_manually: 0, approved_automatically: 0, denied: 0, refused: 0 };
     }
 
-    this.add_decision = function (kind) {
-        if (decisions.hasOwnProperty(kind)) {
-            decisions[kind]++;
+    const scheduleEventsUpdate = function () {
+        if (eventTimerSimple) {
+            clearTimeout(eventTimerSimple);
+        }
+        eventTimerSimple = setTimeout(function () {
+            eventTimerSimple = false;
+            globalEvents.emit("stats.events.updated");
+        }, 1000);
+        eventTimerSimple.unref?.();
+    }
+
+    const recordHost = function (kind, info) {
+        const host = info.host;
+        const key = host && host.fingerprint ? host.fingerprint : "";
+        if (!hosts.hasOwnProperty(key)) {
+            hosts[key] = { fingerprint: key, names: [], approved: 0, denied: 0, last_at: null };
+        }
+        const row = hosts[key];
+        if (host && host.names.length) {
+            row.names = host.names.slice(0, 2);
+        }
+        if (kind === "denied") {
+            row.denied++;
+        } else {
+            row.approved++;
+        }
+        row.last_at = new Date();
+    }
+
+    this.add_decision = function (kind, info) {
+        if (!decisions.hasOwnProperty(kind)) {
+            return this;
+        }
+        decisions[kind]++;
+        if (kind !== "refused" && info && info.username) {
+            recordHost(kind, info);
+            scheduleEventsUpdate();
         }
         return this;
+    }
+
+    this.getHosts = function () {
+        return Object.values(hosts)
+            .sort((a, b) => (b.approved + b.denied) - (a.approved + a.denied) || b.last_at - a.last_at)
+            .map((row) => ({
+                label: row.names.length ? row.names.join(" / ") : row.fingerprint || "unknown server",
+                named: row.names.length > 0,
+                hashed: !row.names.length && row.fingerprint !== "",
+                unknown: row.fingerprint === "",
+                fingerprint: row.fingerprint,
+                approved: row.approved,
+                denied: row.denied,
+                last_at: strftime('%Y-%m-%d %H:%M:%S', row.last_at),
+            }));
     }
 
     this.getSummary = function () {
@@ -66,13 +117,7 @@ const SSHStats = new (function() {
         } else {
             ssh_events[message_type]++;
         }
-        if (eventTimerSimple) {
-            clearTimeout(eventTimerSimple);
-            eventTimerSimple = false;
-        }
-        eventTimerSimple = setTimeout(function () {
-            globalEvents.emit("stats.events.updated");
-        }, 1000);
+        scheduleEventsUpdate();
         return true;
     }
 
@@ -155,6 +200,7 @@ const SSHStats = new (function() {
             total: total,
             seen_count: seen.length,
             unused_count: unused.length,
+            hosts: this.getHosts(),
             summary: this.getSummary()
         };
     }

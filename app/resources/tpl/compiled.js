@@ -188,19 +188,21 @@ templates["dashboard.hbs"] = template({"compiler":[8,">= 4.3.0"],"main":function
     return "    <div id=\"controls-wrapper\" class=\"p-3\"></div>\n    <div id=\"publickeys-wrapper\" class=\"p-3\"></div>\n    <div id=\"pending-requests-wrapper\" class=\"p-3\"></div>";
 },"useData":true});
 templates["logs.hbs"] = template({"0":function(container,depth0,helpers,partials,data) {
-    var alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+    var stack1, alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
         if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
           return parent[propertyName];
         }
         return undefined
     };
 
-  return "        <tr>\n            <td>"
+  return "        <tr>\n            <td class=\"text-nowrap\">"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"created_at") : depth0), depth0))
-    + "</td>\n            <td>"
+    + "</td>\n            <td class=\"text-nowrap log-level-"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"level") : depth0), depth0))
-    + "</td>\n            <td>"
-    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"message") : depth0), depth0))
+    + "\">"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"level") : depth0), depth0))
+    + "</td>\n            <td class=\"log-message\">"
+    + ((stack1 = alias1((depth0 != null ? lookupProperty(depth0,"message_html") : depth0), depth0)) != null ? stack1 : "")
     + "</td>\n        </tr>\n";
 },"compiler":[8,">= 4.3.0"],"main":function(container,depth0,helpers,partials,data) {
     var stack1, lookupProperty = container.lookupProperty || function(parent, propertyName) {
@@ -210,7 +212,7 @@ templates["logs.hbs"] = template({"0":function(container,depth0,helpers,partials
         return undefined
     };
 
-  return "    <table class=\"table table-striped table-hover table-sm\">\n        <thead>\n        <tr>\n            <th>created&nbsp;at</th>\n            <th>level</th>\n            <th>message</th>\n        </tr>\n        </thead>\n        <tbody>\n"
+  return "    <table class=\"table table-striped table-hover table-sm log-table\">\n        <thead>\n        <tr>\n            <th>created&nbsp;at</th>\n            <th>level</th>\n            <th>message</th>\n        </tr>\n        </thead>\n        <tbody>\n"
     + ((stack1 = lookupProperty(helpers,"each").call(depth0 != null ? depth0 : (container.nullContext || {}),(depth0 != null ? lookupProperty(depth0,"logs") : depth0),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":10,"column":8},"end":{"line":16,"column":17}}})) != null ? stack1 : "")
     + "        </tbody>\n    </table>";
 },"useData":true});
@@ -412,6 +414,73 @@ templates["settings.hbs"] = template({"0":function(container,depth0,helpers,part
     + "    <fieldset class=\"no-bootstrap\">\n        <legend class=\"no-bootstrap\">action</legend>\n        <form class=\"\">\n            <div class=\"form-group row\">\n                <div class=\"col-sm-2\">\n                    <button class=\"btn btn-success btn-block btn-custom-save\">save</button>\n                </div>\n            </div>\n        </form>\n    </fieldset>";
 },"useData":true,"useDepths":true,"useBlockParams":true});
 templates["stats.hbs"] = template({"0":function(container,depth0,helpers,partials,data) {
+    var stack1, alias1=depth0 != null ? depth0 : (container.nullContext || {}), alias2=container.lambda, alias3=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return "        <tr>\n"
+    + ((stack1 = lookupProperty(helpers,"if").call(alias1,(depth0 != null ? lookupProperty(depth0,"named") : depth0),{"name":"if","hash":{},"fn":container.program(1, data, 0),"inverse":container.program(2, data, 0),"data":data,"loc":{"start":{"line":42,"column":12},"end":{"line":48,"column":19}}})) != null ? stack1 : "")
+    + "            <td class=\"text-right\">"
+    + alias3(alias2((depth0 != null ? lookupProperty(depth0,"approved") : depth0), depth0))
+    + "</td>\n            <td class=\"text-right"
+    + ((stack1 = lookupProperty(helpers,"if").call(alias1,(depth0 != null ? lookupProperty(depth0,"denied") : depth0),{"name":"if","hash":{},"fn":container.program(5, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":50,"column":33},"end":{"line":50,"column":71}}})) != null ? stack1 : "")
+    + "\">"
+    + alias3(alias2((depth0 != null ? lookupProperty(depth0,"denied") : depth0), depth0))
+    + "</td>\n            <td class=\"text-nowrap small\">"
+    + alias3(alias2((depth0 != null ? lookupProperty(depth0,"last_at") : depth0), depth0))
+    + "</td>\n        </tr>\n";
+},"1":function(container,depth0,helpers,partials,data) {
+    var alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return "            <td title=\""
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"fingerprint") : depth0), depth0))
+    + "\">"
+    + alias2(alias1((depth0 != null ? lookupProperty(depth0,"label") : depth0), depth0))
+    + "</td>\n";
+},"2":function(container,depth0,helpers,partials,data) {
+    var stack1, lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return ((stack1 = lookupProperty(helpers,"if").call(depth0 != null ? depth0 : (container.nullContext || {}),(depth0 != null ? lookupProperty(depth0,"hashed") : depth0),{"name":"if","hash":{},"fn":container.program(3, data, 0),"inverse":container.program(4, data, 0),"data":data,"loc":{"start":{"line":44,"column":12},"end":{"line":48,"column":12}}})) != null ? stack1 : "");
+},"3":function(container,depth0,helpers,partials,data) {
+    var lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return "            <td class=\"host-fingerprint text-muted\">"
+    + container.escapeExpression(container.lambda((depth0 != null ? lookupProperty(depth0,"label") : depth0), depth0))
+    + "</td>\n";
+},"4":function(container,depth0,helpers,partials,data) {
+    var lookupProperty = container.lookupProperty || function(parent, propertyName) {
+        if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
+          return parent[propertyName];
+        }
+        return undefined
+    };
+
+  return "            <td class=\"text-muted\" title=\"no session-bind or host-bound request, the ssh client is older than OpenSSH 8.9\">"
+    + container.escapeExpression(container.lambda((depth0 != null ? lookupProperty(depth0,"label") : depth0), depth0))
+    + "</td>\n            ";
+},"5":function(container,depth0,helpers,partials,data) {
+    return " text-danger";
+},"6":function(container,depth0,helpers,partials,data) {
+    return "        <tr>\n            <td colspan=\"4\" class=\"text-muted\">no ssh sign requests yet</td>\n        </tr>\n";
+},"7":function(container,depth0,helpers,partials,data) {
     var stack1, alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
         if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
           return parent[propertyName];
@@ -432,9 +501,9 @@ templates["stats.hbs"] = template({"0":function(container,depth0,helpers,partial
     + "</td>\n            <td class=\"small\">"
     + alias2(alias1((depth0 != null ? lookupProperty(depth0,"description") : depth0), depth0))
     + "</td>\n        </tr>\n";
-},"1":function(container,depth0,helpers,partials,data) {
+},"8":function(container,depth0,helpers,partials,data) {
     return "        <tr>\n            <td colspan=\"5\" class=\"text-muted\">no agent messages yet</td>\n        </tr>\n";
-},"2":function(container,depth0,helpers,partials,data) {
+},"9":function(container,depth0,helpers,partials,data) {
     var stack1, alias1=container.lambda, alias2=container.escapeExpression, lookupProperty = container.lookupProperty || function(parent, propertyName) {
         if (Object.prototype.hasOwnProperty.call(parent, propertyName)) {
           return parent[propertyName];
@@ -477,15 +546,17 @@ templates["stats.hbs"] = template({"0":function(container,depth0,helpers,partial
     + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"denied") : stack1), depth0))
     + " denied</td>\n        </tr>\n        <tr>\n            <th>refused messages</th>\n            <td>"
     + alias2(alias1(((stack1 = ((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"summary") : stack1)) != null ? lookupProperty(stack1,"refused") : stack1), depth0))
-    + " <span class=\"text-muted small\">blocked mode or malformed</span></td>\n        </tr>\n        </tbody>\n    </table>\n\n    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">"
+    + " <span class=\"text-muted small\">blocked mode or malformed</span></td>\n        </tr>\n        </tbody>\n    </table>\n\n    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">sign requests by server</caption>\n        <colgroup>\n            <col>\n            <col width=\"1%\">\n            <col width=\"1%\">\n            <col width=\"1%\">\n        </colgroup>\n        <thead>\n        <tr>\n            <th>server</th>\n            <th class=\"text-right\">approved</th>\n            <th class=\"text-right\">denied</th>\n            <th>last</th>\n        </tr>\n        </thead>\n        <tbody>\n"
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"hosts") : stack1),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.program(6, data, 0),"data":data,"loc":{"start":{"line":40,"column":8},"end":{"line":57,"column":17}}})) != null ? stack1 : "")
+    + "        </tbody>\n    </table>\n\n    <table class=\"table table-striped table-hover table-sm table-bordered\">\n        <caption style=\"caption-side: top;\">"
     + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"total") : stack1), depth0))
     + " agent messages across "
     + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen_count") : stack1), depth0))
     + " message types</caption>\n        <colgroup>\n            <col width=\"1%\">\n            <col width=\"1%\">\n            <col width=\"30%\">\n            <col width=\"1%\">\n            <col>\n        </colgroup>\n        <thead>\n        <tr>\n            <th class=\"text-right\">#</th>\n            <th></th>\n            <th>message</th>\n            <th class=\"text-right\">count</th>\n            <th>what it is</th>\n        </tr>\n        </thead>\n        <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen") : stack1),{"name":"each","hash":{},"fn":container.program(0, data, 0),"inverse":container.program(1, data, 0),"data":data,"loc":{"start":{"line":42,"column":8},"end":{"line":54,"column":17}}})) != null ? stack1 : "")
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"seen") : stack1),{"name":"each","hash":{},"fn":container.program(7, data, 0),"inverse":container.program(8, data, 0),"data":data,"loc":{"start":{"line":80,"column":8},"end":{"line":92,"column":17}}})) != null ? stack1 : "")
     + "        </tbody>\n    </table>\n\n    <p class=\"mb-1\">\n        <a class=\"small text-muted\" data-toggle=\"collapse\" href=\"#stats-unused\" role=\"button\">\n            unused message types ("
     + alias2(alias1(((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused_count") : stack1), depth0))
     + ")\n        </a>\n    </p>\n    <div class=\"collapse\" id=\"stats-unused\">\n        <table class=\"table table-sm table-borderless small text-muted mb-0\">\n            <colgroup>\n                <col width=\"1%\">\n                <col width=\"1%\">\n                <col width=\"30%\">\n                <col>\n            </colgroup>\n            <tbody>\n"
-    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused") : stack1),{"name":"each","hash":{},"fn":container.program(2, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":72,"column":12},"end":{"line":79,"column":21}}})) != null ? stack1 : "")
+    + ((stack1 = lookupProperty(helpers,"each").call(alias3,((stack1 = (depth0 != null ? lookupProperty(depth0,"stats") : depth0)) != null ? lookupProperty(stack1,"unused") : stack1),{"name":"each","hash":{},"fn":container.program(9, data, 0),"inverse":container.noop,"data":data,"loc":{"start":{"line":110,"column":12},"end":{"line":117,"column":21}}})) != null ? stack1 : "")
     + "            </tbody>\n        </table>\n    </div>\n";
 },"useData":true});

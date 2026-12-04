@@ -21,6 +21,44 @@
     </table>
 
     <table class="table table-striped table-hover table-sm table-bordered">
+        <caption style="caption-side: top;">sign requests by server</caption>
+        <colgroup>
+            <col>
+            <col width="1%">
+            <col width="1%">
+            <col width="1%">
+        </colgroup>
+        <thead>
+        <tr>
+            <th>server</th>
+            <th class="text-right">approved</th>
+            <th class="text-right">denied</th>
+            <th>last</th>
+        </tr>
+        </thead>
+        <tbody>
+        {{#each stats.hosts}}
+        <tr>
+            {{#if this.named}}
+            <td title="{{ this.fingerprint }}">{{ this.label }}</td>
+            {{else if this.hashed}}
+            <td class="host-fingerprint text-muted">{{ this.label }}</td>
+            {{else}}
+            <td class="text-muted" title="no session-bind or host-bound request, the ssh client is older than OpenSSH 8.9">{{ this.label }}</td>
+            {{/if}}
+            <td class="text-right">{{ this.approved }}</td>
+            <td class="text-right{{#if this.denied}} text-danger{{/if}}">{{ this.denied }}</td>
+            <td class="text-nowrap small">{{ this.last_at }}</td>
+        </tr>
+        {{else}}
+        <tr>
+            <td colspan="4" class="text-muted">no ssh sign requests yet</td>
+        </tr>
+        {{/each}}
+        </tbody>
+    </table>
+
+    <table class="table table-striped table-hover table-sm table-bordered">
         <caption style="caption-side: top;">{{ stats.total }} agent messages across {{ stats.seen_count }} message types</caption>
         <colgroup>
             <col width="1%">

@@ -1,6 +1,6 @@
 'use strict'
 
-const { app, BrowserWindow, ipcMain, nativeImage, globalShortcut, shell } = require('electron');
+const { app, BrowserWindow, ipcMain, nativeImage, nativeTheme, globalShortcut, shell } = require('electron');
 const path = require('path');
 const os = require('os');
 const appPackage = require('../package.json');
@@ -58,6 +58,20 @@ const remote_send = function (...args) {
         return false;
     mainWindow.webContents.send(...args);
 }
+
+const themeState = () => ({ theme: UserSettings.get("ui.theme", "system"), dark: nativeTheme.shouldUseDarkColors });
+const windowBackground = () => (nativeTheme.shouldUseDarkColors ? "#1b1e24" : "#ffffff");
+
+ipcMain.on("ui.theme.request", function (event) {
+    event.reply("ui.theme.response", themeState());
+});
+
+ipcMain.on("ui.theme.set", function (event, theme) {
+    if (UserSettings.set("ui.theme", theme)[0] === 1) {
+        nativeTheme.themeSource = theme;
+    }
+    event.reply("ui.theme.response", themeState());
+});
 
 ipcMain.on("settings.save.request", function (event, save_list) {
     let response = [];
@@ -211,6 +225,13 @@ app.whenReady().then(() => {
     let resizeTimer = false;
 
     UserSettings.setUserDataPath("default", app.getPath("userData"));
+    nativeTheme.themeSource = UserSettings.get("ui.theme", "system");
+    nativeTheme.on("updated", function () {
+        if (mainWindow) {
+            mainWindow.setBackgroundColor(windowBackground());
+        }
+        remote_send("ui.theme.response", themeState());
+    });
     hotkeys = createHotkeys();
     if (process.platform === "linux" && process.env.APPIMAGE && UserSettings.get("desktop.create_entry", 1)) {
         try {
@@ -234,7 +255,7 @@ app.whenReady().then(() => {
     mainWindow = new BrowserWindow({
         width: UserSettings.get("window.width"),
         height: UserSettings.get("window.height"),
-        backgroundColor: 'lightgray',
+        backgroundColor: windowBackground(),
         title: appTitle,
         icon: image,
         show: false,

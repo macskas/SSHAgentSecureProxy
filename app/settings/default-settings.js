@@ -3,6 +3,8 @@ const fs = require('fs');
 const isAccelerator = require('electron-is-accelerator');
 const { BACKENDS } = require('../hotkeys/hotkeyBackend');
 
+const THEMES = ["system", "light", "dark"];
+
 let default_settings = {
     "agent.listen_path": { default: "/tmp/sock", description: "My SSH agent socket", type: "string" },
     "agent.remote_path": { default: (process.env.SSH_AUTH_SOCK || ""), description: "Remote SSH agent socket", type: "string" },
@@ -25,6 +27,7 @@ let default_settings = {
     "window.width": { default: 800, description: "mainWindow.width", type: "number", min: 0, max: 3000, internal: true },
     "window.height": { default: 600, description: "mainWindow.height", type: "number", min: 0, max: 3000, internal: true },
 
+    "ui.theme": { default: "system", description: "Color theme: system, light or dark", type: "string", internal: true },
     "app.first_run": { default: 1, description: "app.first_run", type: "boolean", internal: true },
     "controls.hotkey_backend": { default: "auto", description: "Hotkey backend: auto, electron or portal (applied at the next start)", type: "string", internal: true }
 };
@@ -69,6 +72,13 @@ const numberValidator = function (lVal) {
 default_settings["controls.hotkey_backend"].validator = function (lVal) {
     if (!BACKENDS.includes(lVal)) {
         return [ 0, `should be one of ${BACKENDS.join(", ")}` ];
+    }
+    return [ 1, "OK" ];
+}
+
+default_settings["ui.theme"].validator = function (lVal) {
+    if (!THEMES.includes(lVal)) {
+        return [ 0, `should be one of ${THEMES.join(", ")}` ];
     }
     return [ 1, "OK" ];
 }

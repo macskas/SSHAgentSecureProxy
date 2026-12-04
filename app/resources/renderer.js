@@ -8,6 +8,7 @@ window.Handlebars = require('handlebars/runtime');
 require('./tpl/compiled.js');
 
 const { ipcRenderer } = require('electron');
+const { formatLogMessage } = require('../ui/logFormat.js');
 
 const myView = new (function () {
     const self = this;
@@ -252,7 +253,8 @@ const myView = new (function () {
         },
         logs: function (input_logs) {
             const myTemplate = Handlebars.templates["logs.hbs"];
-            $("#main-wrapper").html(myTemplate({ logs: input_logs }));
+            const logs = input_logs.map((entry) => ({ ...entry, message_html: formatLogMessage(entry.message) }));
+            $("#main-wrapper").html(myTemplate({ logs: logs }));
             if (logsInterval) {
                 clearInterval(logsInterval);
                 logsInterval = false;
@@ -462,6 +464,12 @@ const myView = new (function () {
         ipcRenderer.on("settings.update", function (event, mySettings) {
             console.log("ipcRenderer::settings.update");
             self.updateSettings(mySettings);
+        });
+
+        ipcRenderer.on("ui.theme.response", function (event, state) {
+            const next = { system: "light", light: "dark", dark: "system" };
+            const label = state.theme === "system" ? `system (${state.dark ? "dark" : "light"})` : state.theme;
+            $(".btn-theme").text(`theme: ${label}`).data("next", next[state.theme] || "system");
         });
 
         ipcRenderer.on("stats.update", function (event, myStats) {
@@ -675,6 +683,11 @@ const myView = new (function () {
     const _init = function () {
         _handlebarHelpers();
         registerEvents();
+        $(".btn-theme").click(function (e) {
+            e.preventDefault();
+            ipcRenderer.send("ui.theme.set", $(this).data("next") || "system");
+        });
+        ipcRenderer.send("ui.theme.request");
     }
 
     _init();

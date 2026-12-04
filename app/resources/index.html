@@ -9,9 +9,98 @@
     <meta name="author" content="macskas">
     <link rel="stylesheet" href="../../node_modules/bootstrap/dist/css/bootstrap.min.css">
     <title>SSH agent ui</title>
+    <meta name="color-scheme" content="light dark">
     <style>
+        :root {
+            --page-bg: #ffffff;
+            --page-ink: #212529;
+            --muted: #6c757d;
+            --line: #dee2e6;
+            --stripe: rgba(0, 0, 0, .05);
+            --hover: rgba(0, 0, 0, .075);
+            --field-bg: #ffffff;
+            --field-readonly: #e9ecef;
+            --fieldset-line: #ddd;
+            --ok: #1e7e34;
+            --bad: #c82333;
+            --warn: #b36b00;
+            --fp: #4a5a78;
+            --code: #e83e8c;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --page-bg: #1b1e24;
+                --page-ink: #d7dae0;
+                --muted: #98a0ad;
+                --line: #363b46;
+                --stripe: rgba(255, 255, 255, .035);
+                --hover: rgba(255, 255, 255, .07);
+                --field-bg: #252932;
+                --field-readonly: #2c313b;
+                --fieldset-line: #444a56;
+                --ok: #5cc27a;
+                --bad: #f07178;
+                --warn: #f0b35a;
+                --fp: #9fb0d0;
+                --code: #f08dbd;
+            }
+
+            .navbar.bg-dark {
+                background-color: #111318 !important;
+            }
+
+            .close {
+                color: var(--page-ink);
+            }
+
+            .progress {
+                background-color: var(--field-readonly);
+            }
+        }
+
+        body {
+            background-color: var(--page-bg);
+            color: var(--page-ink);
+        }
+
+        .table {
+            color: var(--page-ink);
+        }
+
+        .table td, .table th, .table thead th, .table-bordered, .table-bordered td, .table-bordered th {
+            border-color: var(--line);
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+            background-color: var(--stripe);
+        }
+
+        .table-hover tbody tr:hover {
+            color: inherit;
+            background-color: var(--hover);
+        }
+
+        .text-muted, caption {
+            color: var(--muted) !important;
+        }
+
+        code {
+            color: var(--code);
+        }
+
+        .form-control, .form-control:focus {
+            background-color: var(--field-bg);
+            color: var(--page-ink);
+            border-color: var(--line);
+        }
+
+        .form-control[readonly], small.form-control {
+            background-color: var(--field-readonly);
+        }
+
         fieldset.no-bootstrap {
-            border: 1px dotted #ddd !important;
+            border: 1px dotted var(--fieldset-line) !important;
             padding: 0 1.2em 0.2em 1.4em !important;
             margin: 0 0 1.5em 0 !important;
             -webkit-box-shadow: 0 0 0 0 #000;
@@ -24,6 +113,50 @@
             width:inherit; /* Or auto */
             padding:0 10px; /* To give a bit of padding on the left and right */
             border-bottom:none;
+        }
+
+        .btn-theme {
+            -webkit-app-region: no-drag;
+        }
+
+        .log-table {
+            font-size: 0.8rem;
+        }
+
+        .log-message {
+            overflow-wrap: anywhere;
+        }
+
+        .log-fp, .host-fingerprint {
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            overflow-wrap: anywhere;
+        }
+
+        .log-fp {
+            font-size: 0.68rem;
+            color: var(--fp);
+        }
+
+        .host-fingerprint {
+            font-size: 0.75rem;
+        }
+
+        .log-key, .log-ver, .log-level-debug {
+            color: var(--muted);
+        }
+
+        .log-ok {
+            color: var(--ok);
+            font-weight: 600;
+        }
+
+        .log-bad, .log-legacy, .log-level-error {
+            color: var(--bad);
+            font-weight: 600;
+        }
+
+        .log-level-warn {
+            color: var(--warn);
         }
     </style>
 </head>
@@ -55,6 +188,7 @@
                     <a data-item="about" class="nav-link" href="#">About</a>
                 </li>
             </ul>
+            <button type="button" class="btn btn-sm btn-outline-secondary btn-theme">theme</button>
         </div>
     </nav>
 </header>
