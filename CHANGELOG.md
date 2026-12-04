@@ -9,7 +9,7 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
-## [Unreleased]
+## [1.0.9] - 2026-12-04
 
 ### Added
 
@@ -346,6 +346,7 @@ time.
 
 - Socket override and key comment masking are enabled by default.
 
+[1.0.9]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.8...v1.0.9
 [1.0.8]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.7...v1.0.8
 [1.0.7]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.6...v1.0.7
 [1.0.6]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.5...v1.0.6
