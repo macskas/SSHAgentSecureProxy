@@ -8,6 +8,7 @@ WORK=$1
 shift
 
 B=$(mktemp -d "${TMPDIR:-/tmp}/sasp-gnome-XXXXXX")
+echo "$B" > "$WORK/gnome-tmpdir"
 mkdir -p "$B/home" "$B/config" "$B/data/gnome-shell/extensions" "$B/data/applications" "$B/run"
 chmod 700 "$B/run"
 cp -r "$HERE/shell-extension/shotunsafe@local" "$B/data/gnome-shell/extensions/"
@@ -52,6 +53,7 @@ kill $PORTAL $PORTAL_GNOME $SHELL_PID 2>/dev/null
 wait $SHELL_PID 2>/dev/null
 for _ in 1 2 3 4 5; do
     sleep 1
-    rm -rf "$B" 2>/dev/null && [ ! -e "$B" ] && break
+    chmod -R u+w "${B:?}" 2>/dev/null
+    rm -rf "${B:?}" 2>/dev/null && [ ! -e "$B" ] && break
 done
 exit $STATUS

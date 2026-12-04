@@ -128,7 +128,7 @@ const startWorld = async () => {
     fs.writeFileSync(path.join(config, 'SSHAuthorizationAgent', 'default.json'), JSON.stringify({
         'agent.listen_path': proxySock, 'agent.remote_path': agentSock, 'agent.override': 0,
         'notification.popup': MODE === 'desktop' ? 1 : 0, 'notification.popup_sound': 0, 'desktop.create_entry': 0,
-        'controls.autoapprove_seconds': 0, 'window.width': W, 'window.height': H,
+        'controls.autoapprove_seconds': 0, 'notification.popup_limit_count': 0, 'window.width': W, 'window.height': H,
     }));
 
     const cdpPort = await freePort();
@@ -262,6 +262,8 @@ const desktopScene = async ({ main, proxySock, holdTwo }) => {
     console.log('windows', shell('global.get_window_actors().map(a => a.meta_window.title + "|" + a.meta_window.get_wm_class()).join(";")'));
 
     const release = await holdTwo();
+    console.log('expand', shell('const b = Main.messageTray._banner; b ? (b.expand(false), "expanded " + Main.messageTray._bannerBin.get_children().length) : "no banner " + Main.messageTray.getSources().flatMap(s => s.notifications).length'));
+    await sleep(800);
     full('gnome-notification');
 
     const key = shell('Object.keys(Main.panel.statusArea).find(k => k.startsWith("appindicator")) || ""')

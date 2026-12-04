@@ -36,6 +36,15 @@ for scheme in default prefer-dark; do
     echo "== desktop ($scheme, headless GNOME Shell)"
     SHOT_SCHEME=$scheme SHOT_SUFFIX=$suffix dbus-run-session -- "$HERE/gnome-session.sh" "$WORK" \
         node "$HERE/scene.js" desktop "$WORK" > "$WORK/desktop$suffix.log" 2>&1
+    leftover=$(cat "$WORK/gnome-tmpdir" 2>/dev/null || true)
+    case "$leftover" in
+        */sasp-gnome-??????)
+            for _ in $(seq 1 10); do
+                [ -d "$leftover" ] || break
+                chmod -R u+w "${leftover:?}" 2>/dev/null || true
+                rm -rf "${leftover:?}" 2>/dev/null || sleep 1
+            done ;;
+    esac
     cp "$WORK/gnome-notification$suffix.png" "$OUT/notification-with-ui$suffix.png"
     convert "$WORK/gnome-tray$suffix.png" -crop 300x470+1300+0 +repage "$OUT/tray-menu-open$suffix.png"
     convert "$WORK/gnome-notification$suffix.png" -crop 80x84+0+408 +repage -filter point -resize 250% "$OUT/dock-badge$suffix.png"
