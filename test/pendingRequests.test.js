@@ -274,3 +274,39 @@ describe('bulk actions', () => {
         assert.equal(pending.getRequestCount(), 0);
     });
 });
+
+describe('approval log lines', () => {
+    const logger = require('../app/logger');
+    const linesOf = (fn) => {
+        const add = mock.method(logger, 'add', () => {});
+        try {
+            fn();
+            return add.mock.calls.map((c) => c.arguments[1]);
+        } finally {
+            add.mock.restore();
+        }
+    };
+    const sshInfo = (extra) => ({ hash: uniqueHash(), username: 'root', pkalg: 'rsa-sha2-512', ...extra });
+
+    it('names the host once, with its fingerprint, and the ssh version estimate', () => {
+        const client = fakeClient();
+        pending.add(client, sshInfo({ host_log: 'db01 (SHA256:abc)', ssh_version: 'OpenSSH client >= 8.9, server >= 8.9' }));
+        const [line] = linesOf(() => pending.acceptManual(client.getClientId()));
+        assert.equal(line, 'Sign request manually approved. type: ssh (rsa-sha2-512), username: root, host: db01 (SHA256:abc), OpenSSH client >= 8.9, server >= 8.9');
+    });
+
+    it('logs a fingerprint only once when the host has no name', () => {
+        const client = fakeClient();
+        pending.add(client, sshInfo({ host_log: 'SHA256:guVl' }));
+        const [line] = linesOf(() => pending.denyManual(client.getClientId()));
+        assert.equal(line, 'Sign request manually denied. type: ssh (rsa-sha2-512), username: root, host: SHA256:guVl');
+        assert.equal(line.split('SHA256:').length, 2);
+    });
+
+    it('leaves host and version out when they are unknown', () => {
+        const client = fakeClient();
+        pending.add(client, sshInfo({}));
+        const [line] = linesOf(() => pending.acceptManual(client.getClientId()));
+        assert.equal(line, 'Sign request manually approved. type: ssh (rsa-sha2-512), username: root');
+    });
+});

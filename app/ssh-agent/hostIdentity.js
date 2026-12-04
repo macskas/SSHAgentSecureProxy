@@ -63,13 +63,27 @@ const describeHost = function ({ sessionId, hostKey }, binds, lookupNames = () =
     return { ...describeKey(targetKey, lookupNames), via };
 }
 
+const namesOf = (h) => h.names.slice(0, 2).join(" / ");
+
 const hostLabel = function (host) {
+    if (!host || !host.names.length) {
+        return "";
+    }
+    const via = host.via.filter((h) => h.names.length).map(namesOf);
+    return namesOf(host) + (via.length ? ` via ${via.join(", ")}` : "");
+}
+
+const hostLogText = function (host) {
     if (!host) {
         return "";
     }
-    const name = (h) => (h.names.length ? h.names.slice(0, 2).join(" / ") : h.fingerprint || "unknown host");
-    const via = host.via.length ? ` via ${host.via.map(name).join(", ")}` : "";
-    return name(host) + via;
+    const text = (h) => {
+        if (!h.fingerprint) {
+            return "unknown host";
+        }
+        return h.names.length ? `${namesOf(h)} (${h.fingerprint})` : h.fingerprint;
+    };
+    return [text(host), ...host.via.map(text)].join(" via ");
 }
 
 const hostDetail = function (host) {
@@ -80,4 +94,4 @@ const hostDetail = function (host) {
     return [line(host), ...host.via.map((h) => `via ${line(h)}`)].join("\n");
 }
 
-module.exports = { parseSessionBind, hostKeyFingerprint, hostKeyType, describeHost, hostLabel, hostDetail };
+module.exports = { parseSessionBind, hostKeyFingerprint, hostKeyType, describeHost, hostLabel, hostLogText, hostDetail };

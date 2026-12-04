@@ -7,7 +7,8 @@ const pending_requests = require('./pendingRequests');
 const connections = require('./connections');
 const SSHModes = require('../ui/SSHModesLockAndBypass');
 const SSHStats = require('./SSHStats');
-const { describeHost, hostLabel, hostDetail } = require('./hostIdentity');
+const { describeHost, hostLabel, hostLogText, hostDetail } = require('./hostIdentity');
+const { estimateSshVersion, sshVersionText } = require('./sshVersion');
 const { createKnownHosts } = require('./knownHosts');
 
 let knownHosts = null;
@@ -198,7 +199,18 @@ const IncomingSSHAgentConnection = function (client, remote_socket_path) {
                 const info = SSHBufferInput.getExtraInfo();
                 info.host = describeHost({ sessionId: info.session_id, hostKey: info.host_key }, session_binds, lookupHostNames);
                 info.host_label = hostLabel(info.host);
+                info.host_log = hostLogText(info.host);
                 info.host_detail = hostDetail(info.host);
+                if (info.username) {
+                    const session = info.session_id ? Buffer.from(info.session_id) : null;
+                    info.ssh_version = sshVersionText(estimateSshVersion({
+                        keyType: info.key_type,
+                        pkalg: info.pkalg,
+                        flags: info.flags,
+                        hostbound: Boolean(info.host_key),
+                        bound: Boolean(session && session_binds.some((b) => b.sessionId.equals(session))),
+                    }));
+                }
                 pending_requests.add(self, info);
                 return false;
                 // pending_requests.add(self)

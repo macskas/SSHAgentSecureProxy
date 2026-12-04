@@ -11,6 +11,25 @@ time.
 
 ## [Unreleased]
 
+### Added
+
+- A rough OpenSSH version range for both ends of a sign request, in the
+  approve/deny log lines only. The agent never sees a version string, so it is
+  inferred: key types and signature algorithms set a minimum (ECDSA 5.7,
+  Ed25519 6.5, `rsa-sha2` 7.2, `sk-` keys 8.2, a session bind or a host-bound
+  request 8.9), a missing bind caps the client below 8.9 or marks it as not
+  OpenSSH, and legacy algorithms are marked `LEGACY`: a SHA-1 `ssh-rsa`
+  signature (from a client that binds, the server offers no `rsa-sha2`, so it
+  is older than 7.2) and DSA (off by default since 7.0, gone in 10.0).
+
+### Changed
+
+- The notification and the pending list name the server only when known_hosts
+  gives it a name, and leave unnamed jump hosts out; a bare `SHA256:`
+  fingerprint is no longer shown there. The log line still has it, once:
+  `host: db01 (SHA256:...)`, or just the fingerprint when there is no name,
+  instead of the fingerprint twice.
+
 ### Fixed
 
 - `npm test` sometimes lost the last results of a test file and still reported

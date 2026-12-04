@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const wire = require('./helpers/wire');
 const lSSHBuffer = require('../app/ssh-agent/lSSHBuffer');
-const { parseSessionBind, hostKeyFingerprint, hostKeyType, describeHost, hostLabel, hostDetail } = require('../app/ssh-agent/hostIdentity');
+const { parseSessionBind, hostKeyFingerprint, hostKeyType, describeHost, hostLabel, hostLogText, hostDetail } = require('../app/ssh-agent/hostIdentity');
 
 const haveSshKeygen = spawnSync('sh', ['-c', 'command -v ssh-keygen']).status === 0;
 
@@ -109,24 +109,34 @@ describe('which host a sign request goes to', () => {
         const host = describeHost({ sessionId: sid(2), hostKey: keyB }, [bind(keyA, 1, true), bind(keyB, 2, false)], lookup);
         assert.deepEqual(host.via.map((h) => h.names), [['jump01', '10.0.0.1']]);
         assert.equal(hostLabel(host), 'db01 via jump01 / 10.0.0.1');
+        assert.equal(hostLogText(host), `db01 (${hostKeyFingerprint(keyB)}) via jump01 / 10.0.0.1 (${hostKeyFingerprint(keyA)})`);
         assert.equal(hostDetail(host), `db01 ecdsa-sha2-nistp256 ${hostKeyFingerprint(keyB)}\nvia jump01, 10.0.0.1 ssh-ed25519 ${hostKeyFingerprint(keyA)}`);
     });
 
     it('still names the jump host when the target is unknown', () => {
         const host = describeHost({ sessionId: sid(7) }, [bind(keyA, 1, true)], lookup);
-        assert.equal(hostLabel(host), 'unknown host via jump01 / 10.0.0.1');
+        assert.equal(hostLabel(host), '');
+        assert.equal(hostLogText(host), `unknown host via jump01 / 10.0.0.1 (${hostKeyFingerprint(keyA)})`);
         assert.match(hostDetail(host), /^unknown host\nvia jump01/);
     });
 
-    it('shows the fingerprint when no name is known', () => {
+    it('keeps an unnamed host out of the notification and logs its fingerprint once', () => {
         const host = describeHost({ hostKey: keyC }, [], lookup);
-        assert.equal(hostLabel(host), hostKeyFingerprint(keyC));
+        assert.equal(hostLabel(host), '');
+        assert.equal(hostLogText(host), hostKeyFingerprint(keyC));
+    });
+
+    it('leaves unnamed jump hosts out of the notification', () => {
+        const host = describeHost({ hostKey: keyB }, [bind(keyC, 1, true)], lookup);
+        assert.equal(hostLabel(host), 'db01');
+        assert.equal(hostLogText(host), `db01 (${hostKeyFingerprint(keyB)}) via ${hostKeyFingerprint(keyC)}`);
     });
 
     it('knows nothing without a bind or a host-bound request', () => {
         assert.equal(describeHost({ sessionId: sid(1) }, [], lookup), false);
         assert.equal(describeHost({ sessionId: false }, [bind(keyA, 1, false)], lookup), false);
         assert.equal(hostLabel(false), '');
+        assert.equal(hostLogText(false), '');
         assert.equal(hostDetail(false), '');
     });
 });

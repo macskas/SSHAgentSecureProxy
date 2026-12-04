@@ -3,7 +3,7 @@ const { sshvars, sshvars_reverse } = require("./ssh-agent-const");
 const crypto = require('crypto');
 const SSHStats = require('./SSHStats');
 const UserSettings = require('../settings/usersettings');
-const { parseSessionBind } = require('./hostIdentity');
+const { parseSessionBind, hostKeyType } = require('./hostIdentity');
 
 const USERAUTH_HOSTBOUND_METHOD = "publickey-hostbound-v00@openssh.com";
 const USERAUTH_PUBLICKEY_METHODS = ["publickey", USERAUTH_HOSTBOUND_METHOD];
@@ -251,6 +251,9 @@ const lSSHBuffer = function (instanceName) {
             loffset += key_full_size;
             const message_size = new DataView(u8.buffer).getUint32(loffset, false); loffset += 4;
             const message = u8.buffer.slice(loffset, loffset+message_size);
+            loffset += message_size;
+            const sign_flags = loffset + 4 <= 4 + total_expected ? new DataView(u8.buffer).getUint32(loffset, false) : 0;
+            const key_type = hostKeyType(Buffer.from(key_content));
             const message_hash = crypto.createHash('md5').update(new DataView(message)).digest('hex');
             // message: sessid string, username string, service, method
             const msgdata = this.decodeSignMessage(message);
@@ -263,6 +266,9 @@ const lSSHBuffer = function (instanceName) {
                     session_id: msgdata.sessionid,
                     service: msgdata.service,
                     host_key: msgdata.hostKey,
+                    method: msgdata.method,
+                    key_type: key_type,
+                    flags: sign_flags,
                     hash: message_hash
                 };
                 console.log(`SIGN_REQUEST: key_full_size: ${key_full_size}, message_size: ${message_size}, fp: ${pubkey_fingerprint}, username: ${msgdata.username}, pkalg: ${msgdata.pkalg}`);
@@ -275,6 +281,9 @@ const lSSHBuffer = function (instanceName) {
                     session_id: false,
                     service: msgdata.service,
                     host_key: false,
+                    method: false,
+                    key_type: key_type,
+                    flags: sign_flags,
                     hash: message_hash
                 };
             }

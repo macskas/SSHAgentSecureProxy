@@ -182,6 +182,8 @@ describe('which server a real ssh signs for', { skip: !haveTools && 'needs linux
         assert.deepEqual(info.host.names, ['target01', '127.0.0.1']);
         assert.deepEqual(info.host.via, []);
         assert.equal(info.host_label, 'target01 / 127.0.0.1');
+        assert.equal(info.host_log, `target01 / 127.0.0.1 (${target.fingerprint})`);
+        assert.equal(info.ssh_version, 'OpenSSH client >= 8.9, server >= 8.9');
     });
 
     it('finds the server through the session bind when ssh signs unbound', async (t) => {
@@ -192,6 +194,7 @@ describe('which server a real ssh signs for', { skip: !haveTools && 'needs linux
         const [info] = seen;
         assert.equal(info.host_key, false);
         assert.equal(info.host.fingerprint, target.fingerprint);
+        assert.equal(info.ssh_version, 'OpenSSH client >= 8.9, server ?');
     });
 
     it('shows the jump host in front of the server for a forwarded agent', async (t) => {
