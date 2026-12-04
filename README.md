@@ -84,8 +84,16 @@ How to debug?
 
 Screenshots
 -----------
-![Notification with the UI](.github/screenshots/notification-with-ui.jpg "Notification with the UI")
-![Tray menu](.github/screenshots/tray-menu-open.png "Tray menu")
+A sign request on GNOME (Ubuntu 24.04): the notification names the server, the
+dock and the tray icon show the number of pending requests.
+
+| Light | Dark |
+|---|---|
+| ![Notification, dock badge and dashboard](.github/screenshots/notification-with-ui.png) | ![Notification, dock badge and dashboard, dark](.github/screenshots/notification-with-ui-dark.png) |
+| ![Tray menu](.github/screenshots/tray-menu-open.png) ![Dock badge](.github/screenshots/dock-badge.png) | ![Tray menu, dark](.github/screenshots/tray-menu-open-dark.png) ![Dock badge, dark](.github/screenshots/dock-badge-dark.png) |
+
+Masked key names: `ssh-add -l` through the proxy lists `key-0`, `key-1` instead of the real key comments.
+
 ![ssh-add -l with masked key names](.github/screenshots/ssh-add-list-masked-keys.png "ssh-add -l with masked key names")
 
 The window follows the system colour scheme; the theme button in the menu bar switches between system, light and dark.
@@ -97,3 +105,5 @@ The window follows the system colour scheme; the theme button in the menu bar sw
 | Logs | ![Logs](.github/screenshots/menu-logs.png) | ![Logs, dark](.github/screenshots/menu-logs-dark.png) |
 | Settings | ![Settings](.github/screenshots/menu-settings.png) | ![Settings, dark](.github/screenshots/menu-settings-dark.png) |
 | About | ![About](.github/screenshots/menu-about.png) | ![About, dark](.github/screenshots/menu-about-dark.png) |
+
+The screenshots are made by `tools/screenshots/shoot.sh`, see [its README](tools/screenshots/README.md).
