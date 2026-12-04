@@ -39,6 +39,34 @@ How to start?
 - npm start
 
 
+Server names in notifications
+-----------
+With OpenSSH 8.9 or newer the proxy knows the host key of the server a sign request is for. The notification and the pending list show a name for it only when `~/.ssh/known_hosts` gives one; otherwise the `SHA256:` fingerprint goes to the log, the same one `ssh -v` prints as "Server host key".
+
+Ubuntu and Debian turn on `HashKnownHosts yes`, so most entries look like `|1|salt|hash ...` and the name cannot be read back. The proxy then tries the `Host` and `HostName` values of `~/.ssh/config` (and the files it includes) against each hashed entry, so a server you reach through a config entry still gets its name. A server you reach by an address that is not in the config stays a fingerprint.
+
+To get names for those:
+
+- Add the server to `~/.ssh/config`:
+  ```
+  Host db01
+      HostName 10.1.2.3
+  ```
+- Or keep new entries readable. In `~/.ssh/config`:
+  ```
+  Host *
+      HashKnownHosts no
+  ```
+  or for one connection: `ssh -o HashKnownHosts=no root@10.1.2.3`. This only affects entries written from now on, and anyone who can read the file sees where you log in.
+- To replace an existing hashed entry, remove it and connect again:
+  ```
+  ssh-keygen -F 10.1.2.3            # is there an entry?
+  ssh-keygen -R 10.1.2.3            # remove it (a copy is kept in known_hosts.old)
+  ssh-keygen -R '[10.1.2.3]:2222'   # a server on another port
+  ssh -o HashKnownHosts=no root@10.1.2.3
+  ```
+  Remove both the name and the address if you have used both: with `CheckHostIP` the address gets an entry of its own.
+
 Hotkeys on Wayland
 -----------
 On a Wayland session the hotkeys are bound through the xdg GlobalShortcuts portal directly, not through Electron, because Electron gives F-keys and keys without Ctrl or Alt the same portal id, so `F3` and `Ctrl+Shift+F3` overwrite each other ([electron/electron#52223](https://github.com/electron/electron/issues/52223)). X11 and macOS keep using Electron.
