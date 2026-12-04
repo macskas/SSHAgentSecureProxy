@@ -9,6 +9,17 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Added
+
+- Approve, Approve all and Deny buttons on the sign request popup, where the
+  notification server supports actions (GNOME shows them on the expanded
+  banner). Approve and Deny decide exactly the requests the popup is about
+  ("Approve 3" on a merged popup), Approve all decides everything pending.
+  A popup closes itself once its requests are decided elsewhere, so no stale
+  button is left. The `notification.actions` setting turns the buttons off.
+
 ## [1.0.12] - 2026-12-04
 
 ### Added

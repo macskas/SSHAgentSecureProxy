@@ -15,6 +15,7 @@ let default_settings = {
     "desktop.create_entry": { default: 1, description: "Keep a desktop entry for the AppImage (GNOME notifications, Wayland hotkeys)", type: "boolean" },
     "dashboard.accept_seconds": { default: "600 1800", description: "Buttons in dashboard/tray", type: "string" },
     "notification.popup": { default: 1, description: "Notification popups", type: "boolean" },
+    "notification.actions": { default: 1, description: "Approve / Approve all / Deny buttons on the popup, where the desktop supports them", type: "boolean" },
     "notification.popup_sound": { default: 1, description: "Popup sounds", type: "boolean" },
     "notification.popup_limit_count": { default: 1, description: "limit count", type: "number", min: 0, max: 3600  },
     "notification.popup_limit_interval": { default: 10, description: "limit check interval", type: "number", min: 0, max: 1000 },

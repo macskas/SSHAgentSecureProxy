@@ -230,6 +230,10 @@ const pendingRequests = new (function () {
         return false;
     }
 
+    this.isPending = function (client_id) {
+        return conns.hasOwnProperty(client_id);
+    }
+
     this.getRequestCount = function () {
         return Object.keys(conns).length;
     }

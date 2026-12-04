@@ -39,6 +39,10 @@ How to start?
 - npm start
 
 
+Buttons on the notification
+-----------
+Where the notification server supports actions (GNOME, KDE, most Linux desktops) the sign request popup carries Approve, Approve all and Deny buttons; on GNOME they show on the expanded banner (the arrow, or hover). Approve and Deny decide only the requests that popup is about, a merged popup says how many ("Approve 3"), Approve all decides everything pending. A popup closes once its requests are decided elsewhere. Popups dropped by the popup limit (`notification.popup_limit_count`) have no buttons, decide those on the dashboard, in the tray or with the hotkeys. Turn the buttons off with `notification.actions`.
+
 Server names in notifications
 -----------
 With OpenSSH 8.9 or newer the proxy knows the host key of the server a sign request is for. The notification and the pending list show a name for it only when `~/.ssh/known_hosts` gives one; otherwise the `SHA256:` fingerprint goes to the log, the same one `ssh -v` prints as "Server host key".

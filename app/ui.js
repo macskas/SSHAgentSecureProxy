@@ -21,6 +21,7 @@ const { chooseHotkeyBackend } = require('./hotkeys/hotkeyBackend');
 const HotkeyManager = require('./hotkeys/HotkeyManager');
 const PortalShortcuts = require('./hotkeys/PortalShortcuts');
 const { ensureDesktopEntry } = require('./ui/desktopEntry');
+const { notificationActions, runNotificationAction } = require('./ui/notificationActions');
 
 const appTitle = "SSHAuthorizationAgent";
 if (!app) {
@@ -396,18 +397,27 @@ app.whenReady().then(() => {
         if (!batch.length) {
             return false;
         }
+        const requestIds = batch.map((b) => b.client_id);
+        const options = { requestIds: requestIds };
+        if (UserSettings.get("notification.actions", 1)) {
+            options.actions = notificationActions(requestIds.length);
+            options.onAction = function (action) {
+                const count = runNotificationAction(action, requestIds, pendingRequests);
+                myLogger.add("debug", `notification button "${action}" decided ${count} sign request(s)`);
+            };
+        }
         if (batch.length === 1) {
-            myNotification.show(batch[0].title, batch[0].message, image);
+            myNotification.show(batch[0].title, batch[0].message, image, options);
             return true;
         }
         const pending_total = pendingRequests.getRequestCount();
         myNotification.show(`SSHAgent: ${batch.length} sign-requests`,
-            `${batch[0].message} +${batch.length-1} more (${pending_total} pending)`, image);
+            `${batch[0].message} +${batch.length-1} more (${pending_total} pending)`, image, options);
         return true;
     }
 
-    const queueNotification = function (title, message) {
-        notification_batch.push({ title: title, message: message });
+    const queueNotification = function (client_id, title, message) {
+        notification_batch.push({ client_id: client_id, title: title, message: message });
         const coalesce_ms = parseInt(UserSettings.get("notification.coalesce_ms", 0));
         if (isNaN(coalesce_ms) || coalesce_ms <= 0) {
             flushNotificationBatch();
@@ -448,12 +458,13 @@ app.whenReady().then(() => {
             NOTIFICATION_TITLE = "SSHAgent sign-request (non-ssh)";
             NOTIFICATION_MESSAGE = `key: ${keyName}`;
         }
-        queueNotification(NOTIFICATION_TITLE, NOTIFICATION_MESSAGE);
+        queueNotification(connection_id, NOTIFICATION_TITLE, NOTIFICATION_MESSAGE);
     });
 
     globalEvents.on("pendingRequests.changed", function (count) {
         myTray.setPendingCount(count);
         app.setBadgeCount(count);
+        myNotification.closeResolved((id) => pendingRequests.isPending(id));
         remote_send("pendingRequests.response", pendingRequests.getPendingRequests());
     });
 

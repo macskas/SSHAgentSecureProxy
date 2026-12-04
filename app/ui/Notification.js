@@ -5,8 +5,19 @@ const myLogger = require('../logger');
 
 const myNotification = new (function () {
     let limit_bucket = [];
+    let open_notifications = [];
 
-    this.show  = function (notification_title, notification_message, notification_image) {
+    this.closeResolved = function (isPending) {
+        open_notifications = open_notifications.filter(function (entry) {
+            if (entry.requestIds.some(isPending)) {
+                return true;
+            }
+            entry.notification.close();
+            return false;
+        });
+    }
+
+    this.show  = function (notification_title, notification_message, notification_image, options = {}) {
         const notification_popup_enabled = UserSettings.get("notification.popup", false);
         const us_popup_limit = UserSettings.get("notification.popup_limit_count", 0);
         const us_popup_limit_interval = UserSettings.get("notification.popup_limit_interval", 0);
@@ -43,16 +54,31 @@ const myNotification = new (function () {
         }
 
         if (!notifications_limited) {
+            const actions = options.actions || [];
             const single_notification = new Notification({
                 title: notification_title,
                 body: notification_message,
                 timeoutType: "default",
                 silent: true,
-                icon: notification_image
+                icon: notification_image,
+                actions: actions.map((a) => ({ type: "button", text: a.text }))
             });
             single_notification.on("click", function(event, arg) {
                 globalEvents.emit("notification.click", event, arg);
             });
+            single_notification.on("action", function (event, legacyIndex) {
+                const index = event && typeof event.actionIndex === "number" ? event.actionIndex : legacyIndex;
+                if (actions[index] && options.onAction) {
+                    options.onAction(actions[index].id);
+                }
+            });
+            const entry = { notification: single_notification, requestIds: options.requestIds || [] };
+            single_notification.on("close", function () {
+                open_notifications = open_notifications.filter((e) => e !== entry);
+            });
+            if (entry.requestIds.length) {
+                open_notifications.push(entry);
+            }
             single_notification.show();
             if (UserSettings.get("notification.popup_sound", 1) === 1) {
                 globalEvents.emit("notification.play.newMessage");
