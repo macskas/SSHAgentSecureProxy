@@ -9,7 +9,7 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
-## [Unreleased]
+## [1.0.5] - 2026-12-04
 
 ### Added
 
@@ -35,6 +35,11 @@ time.
 
 ### Fixed
 
+- A hotkey that another application already holds is reported instead of being
+  treated as registered. The app used to ignore the result of the grab, so the
+  key silently did nothing and the request stayed in the list forever. Each new
+  pending request retries the grab, so it starts working as soon as the other
+  application lets the key go.
 - The original agent socket is put back when the proxy gets SIGTERM, SIGINT or
   SIGHUP (`kill`, Ctrl+C in a terminal, systemd stop). It was only restored
   from `before-quit`, which a signal never reaches, so `SSH_AUTH_SOCK` was left
@@ -144,11 +149,6 @@ time.
 - The approve hotkey stopped working after the first press while requests were
   still queued. It walks the queue now, one request per press, and the binding
   still disappears once the queue is empty.
-- A hotkey that another application already holds is reported instead of being
-  treated as registered. The app used to ignore the result of the grab, so the
-  key silently did nothing and the request stayed in the list forever. Each new
-  pending request retries the grab, so it starts working as soon as the other
-  application lets the key go.
 - The tray kept showing the bypass icon after approving one request of a
   parallel batch, hiding the requests that were still waiting.
 - The dashboard list of pending requests now refreshes after a hotkey approval,
@@ -229,6 +229,7 @@ time.
 
 - Socket override and key comment masking are enabled by default.
 
+[1.0.5]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.4...v1.0.5
 [1.0.4]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.3...v1.0.4
 [1.0.3]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.1...v1.0.2
