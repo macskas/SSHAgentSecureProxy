@@ -14,10 +14,13 @@ time.
 ### Changed
 
 - The macOS build is ad-hoc signed (`identity: "-"`, no hardened runtime).
-  macOS refused the notifications of the unsigned app with "UNErrorDomain
-  error 1"; the ad-hoc signed app hands them over without an error. Whether
-  the banner shows could not be seen on a GitHub runner, which has no
-  notification UI; if macOS still refuses, the window opens instead as before.
+  Since Electron 42 (this app since 1.0.4) macOS notifications go through
+  `UNUserNotificationCenter`, which refused the unsigned app with
+  "UNErrorDomain error 1", so no popup showed on macOS. The ad-hoc signed app
+  gets its notifications into the Notification Center (checked by the smoke
+  test with `Notification.getHistory()`); the GitHub runner draws no banner,
+  so the banner itself is not seen there. If macOS still refuses, the window
+  opens instead as before.
   A downloaded ad-hoc app still needs "Open Anyway" once, it is not notarized.
 
 ### Added

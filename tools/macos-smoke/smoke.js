@@ -112,22 +112,12 @@ const screenshot = (name) => {
     } else {
         note('no notification failure was reported: the popup was handed to macOS (whether it is visible needs a person or a screenshot)');
     }
-    screenshot('2a-banner');
     await sleep(2000);
     const history = await main.evaluate("require('electron').Notification.getHistory().then(h => JSON.stringify(h.map(n => ({ title: n.title, body: n.body }))))").catch((e) => `error: ${e.message}`);
-    note(`delivered to the Notification Center: ${history}`);
-    const clickClock = [
-        "ObjC.import('CoreGraphics'); ObjC.import('AppKit');",
-        'const f = $.NSScreen.mainScreen.frame; const p = $.CGPointMake(f.size.width - 40, 12);',
-        'for (const t of [$.kCGEventLeftMouseDown, $.kCGEventLeftMouseUp]) { $.CGEventPost($.kCGHIDEventTap, $.CGEventCreateMouseEvent(null, t, p, $.kCGMouseButtonLeft)); delay(0.1); }',
-    ].join('\n');
-    const clock = spawnSync('osascript', ['-l', 'JavaScript', '-e', clickClock], { encoding: 'utf8' });
-    if (clock.status === 0) {
-        await sleep(1500);
-        screenshot('2b-notification-center');
-        spawnSync('osascript', ['-l', 'JavaScript', '-e', clickClock]);
+    if (APP) {
+        check('the notification reaches the Notification Center', /sign-request/.test(history), history);
     } else {
-        note(`could not open the Notification Center: ${(clock.stderr || '').trim()}`);
+        note(`delivered to the Notification Center: ${history}`);
     }
     const showDashboard = async () => {
         await main.evaluate(`${MAIN}.show(), true`);
