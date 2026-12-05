@@ -112,6 +112,18 @@ const screenshot = (name) => {
     } else {
         note('no notification failure was reported: the popup was handed to macOS (whether it is visible needs a person or a screenshot)');
     }
+    screenshot('2a-banner');
+    await sleep(2000);
+    const history = await main.evaluate("require('electron').Notification.getHistory().then(h => JSON.stringify(h.map(n => ({ title: n.title, body: n.body }))))").catch((e) => `error: ${e.message}`);
+    note(`delivered to the Notification Center: ${history}`);
+    const clock = spawnSync('osascript', ['-e', 'tell application "System Events" to click menu bar item "Clock" of menu bar 1 of application process "ControlCenter"'], { encoding: 'utf8' });
+    if (clock.status === 0) {
+        await sleep(1500);
+        screenshot('2b-notification-center');
+        spawnSync('osascript', ['-e', 'tell application "System Events" to key code 53']);
+    } else {
+        note(`could not open the Notification Center: ${(clock.stderr || '').trim()}`);
+    }
     const showDashboard = async () => {
         await main.evaluate(`${MAIN}.show(), true`);
         await page.evaluate("document.querySelector('.nav-link[data-item=\"dashboard\"]').click(), true");
