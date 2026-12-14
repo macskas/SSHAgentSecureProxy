@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSHAgentSecureProxy - confirm ssh-agent sign requests on Linux and macOS</title>
+<meta name="description" content="Desktop proxy for ssh-agent on Linux and macOS. Every sign request needs your OK, so root on a server you forwarded your agent to can't quietly use your keys.">
+<link rel="canonical" href="https://macskas.github.io/SSHAgentSecureProxy/">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="color-scheme" content="light dark">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="SSHAgentSecureProxy">
+<meta property="og:description" content="Confirm every ssh-agent sign request on your Linux or macOS desktop. Useful if you use agent forwarding through jump hosts.">
+<meta property="og:url" content="https://macskas.github.io/SSHAgentSecureProxy/">
+<meta property="og:image" content="https://macskas.github.io/SSHAgentSecureProxy/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SSHAgentSecureProxy",
+  "alternateName": "SSHAgentSecureUI",
+  "description": "Desktop proxy for ssh-agent on Linux and macOS that asks before every sign request.",
+  "applicationCategory": "SecurityApplication",
+  "operatingSystem": "Linux, macOS",
+  "url": "https://macskas.github.io/SSHAgentSecureProxy/",
+  "downloadUrl": "https://github.com/macskas/SSHAgentSecureProxy/releases/latest",
+  "screenshot": "https://macskas.github.io/SSHAgentSecureProxy/img/notification.jpg",
+  "license": "https://opensource.org/licenses/ISC",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "author": {"@type": "Person", "name": "macskas", "url": "https://github.com/macskas"}
+}
+</script>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--card:#f6f8fa;--line:#d1d9e0;--link:#0969da}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--card:#151b23;--line:#3d444d;--link:#4493f8}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Ubuntu,Cantarell,"Noto Sans",sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 20px 56px}
+a{color:var(--link)}
+h1{font-size:1.9rem;margin:0 0 4px;display:flex;align-items:center;gap:12px}
+h1 img{width:44px;height:44px}
+h2{font-size:1.3rem;margin:40px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+img.shot{max-width:100%;height:auto;border:1px solid var(--line);border-radius:6px;display:block;margin:16px 0 4px}
+.cap{color:var(--muted);font-size:.9rem;margin:0 0 20px}
+img.shot.dark-only{display:none}
+@media (prefers-color-scheme:dark){img.shot.dark-only{display:block}img.shot.light-only{display:none}}
+li{margin:4px 0}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+pre{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}
+footer{margin-top:48px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<h1><img src="img/icon.png" alt="" width="44" height="44">SSHAgentSecureProxy</h1>
+<p>Secure SSH agent proxy for Linux and macOS desktops. It asks you before any of your SSH keys is used.</p>
+<p><a href="https://github.com/macskas/SSHAgentSecureProxy/releases/latest">Download (AppImage / dmg)</a> · <a href="https://github.com/macskas/SSHAgentSecureProxy">GitHub</a> · <a href="https://github.com/macskas/SSHAgentSecureProxy/blob/main/CHANGELOG.md">Changelog</a></p>
+
+<h2>Why</h2>
+<p>If you use ssh-agent with agent forwarding (<code>ssh -A</code>, <code>ForwardAgent yes</code>, jump hosts), your agent socket is there on every server you went through. Anyone who is root on one of those boxes can use it to log in wherever your key works, as long as your session is open. You won't notice.</p>
+<p>I tried a YubiKey for this first, but on Linux it was just painful with jump servers and loops over many hosts: you can't tell if a connection is stuck because of the key or because of a real timeout. So I wrote this instead. It sits between ssh and your agent, and every sign request shows up as a notification that you approve or deny.</p>
+
+<img class="shot light-only" src="img/notification.jpg" alt="Notification for 2 sign requests to db01 with Approve 2, Approve all and Deny 2 buttons, dashboard behind it" width="1280" height="800">
+<img class="shot dark-only" src="img/notification-dark.jpg" alt="Same notification and dashboard, dark theme" width="1280" height="800" loading="lazy">
+<p class="cap">Ubuntu 24.04. The notification names the server, the dock and tray icon show how many requests are waiting.</p>
+
+<h2>What it does</h2>
+<ul>
+  <li>Approve or deny from the notification, the tray menu, the dashboard, or with a hotkey (F3 approves the newest, Ctrl+Shift+F3 approves everything pending).</li>
+  <li>Shows which server the request is for, and the jump hosts in front of it (needs OpenSSH 8.9+). Names come from known_hosts, hashed entries are matched against your ssh config.</li>
+  <li>Requests that come in together (parallel ssh sessions) end up in one popup instead of fifty.</li>
+  <li>Temporary bypass for a while, optional auto-approve for some seconds after you approve one manually, or block everything.</li>
+  <li>Locks the agent after you've been idle.</li>
+  <li>Masks key names in <code>ssh-add -l</code> (optional).</li>
+  <li>Replaces your running ssh agent and puts the original back on exit (optional).</li>
+  <li>Updates itself from GitHub releases.</li>
+</ul>
+
+<img class="shot" src="img/macos-pending.jpg" alt="macOS with a pending request count on the dock and menu bar icon" width="1024" height="768" loading="lazy">
+<p class="cap">macOS: pending count on the dock and the menu bar icon.</p>
+
+<img class="shot" src="img/tray-menu.png" alt="Tray menu with pending sign requests" width="306" height="572" loading="lazy">
+<p class="cap">Tray menu while requests are pending.</p>
+
+<img class="shot" src="img/ssh-add-masked.jpg" alt="ssh-add -l output through the proxy showing key-0 and key-1" width="962" height="230" loading="lazy">
+<p class="cap"><code>ssh-add -l</code> through the proxy.</p>
+
+<h2>Install</h2>
+<p>Linux: grab the AppImage from the <a href="https://github.com/macskas/SSHAgentSecureProxy/releases/latest">latest release</a> and run it.</p>
+<pre>chmod +x SSHAgentSecureUI-*.AppImage
+./SSHAgentSecureUI-*.AppImage</pre>
+<p>macOS (Apple silicon): the dmg is ad-hoc signed, not notarized, so the first time you have to allow it in System Settings → Privacy &amp; Security → "Open Anyway".</p>
+<p>From source: Node.js 20+, then <code>npm install</code>, <code>npm run compile-templates</code>, <code>npm start</code>.</p>
+<p>Settings, Wayland hotkeys and the rest are in the <a href="https://github.com/macskas/SSHAgentSecureProxy#readme">README</a>.</p>
+
+<footer>ISC license · <a href="https://github.com/macskas/SSHAgentSecureProxy/issues">issues</a></footer>
+</main>
+</body>
+</html>

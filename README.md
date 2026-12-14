@@ -5,7 +5,9 @@ Secure SSH Agent proxy for Linux and MacOS desktop environment.
 
 Description
 -----------
-If you are using ssh agent + agent forwarding to access servers, your ssh agent socket might be exposed to other superusers. This tools helps you secure your ssh-agent on a linux/macos desktop.
+If you are using ssh agent + agent forwarding (`ssh -A`, `ForwardAgent yes`, jump hosts) to access servers, your ssh agent socket might be exposed to other superusers: root on any of those servers can use your forwarded agent to log in wherever your key works. This tools helps you secure your ssh-agent on a linux/macos desktop: every sign request needs your approval, from a notification, the tray or a hotkey.
+
+Website: https://macskas.github.io/SSHAgentSecureProxy/
 
 First I started using yubikey with ssh key, but the tooling on linux is just not there. If you are managing multiple servers using jump servers and loops it was just a pain. You dont know if the connection is stuck cos of the yubikey or its a real connection timeout. Yubikey(or any smartcard) + ssh is just not flexible atm.
 

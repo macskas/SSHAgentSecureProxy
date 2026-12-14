@@ -9,6 +9,15 @@ Entries before 1.0.4 were reconstructed from the git history and the release
 tags, so they describe what changed rather than what was written down at the
 time.
 
+## [Unreleased]
+
+### Added
+
+- Project website on GitHub Pages, served from `docs/`
+  (https://macskas.github.io/SSHAgentSecureProxy/), with a sitemap for the
+  search engines. The images in it are smaller copies of the README
+  screenshots. `docs/` is left out of the packaged app.
+
 ## [1.0.14] - 2026-12-05
 
 ### Changed
@@ -472,6 +481,7 @@ time.
 
 - Socket override and key comment masking are enabled by default.
 
+[Unreleased]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.14...HEAD
 [1.0.14]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.13...v1.0.14
 [1.0.13]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.12...v1.0.13
 [1.0.12]: https://github.com/macskas/SSHAgentSecureProxy/compare/v1.0.11...v1.0.12
